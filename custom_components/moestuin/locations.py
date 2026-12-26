@@ -24,11 +24,15 @@ OPEN: Final = "open"
 GREENHOUSE: Final = "greenhouse"
 COLD_FRAME: Final = "cold_frame"
 POT: Final = "pot"
-LOCATIONS: Final = [OPEN, GREENHOUSE, COLD_FRAME, POT]
+RAISED_BED: Final = "raised_bed"
+FABRIC_POT: Final = "fabric_pot"
+CONTAINERS: Final = (POT, FABRIC_POT)
+# Legacy covered values remain readable and accepted by existing automations.
+LOCATIONS: Final = [OPEN, RAISED_BED, POT, FABRIC_POT, GREENHOUSE, COLD_FRAME]
 COVERED: Final = (GREENHOUSE, COLD_FRAME)  # no rain gets in, and the season is longer
 
 # Width and length (cm) of a new bed.
-DEFAULT_SIZE: Final = {GREENHOUSE: (200, 300), COLD_FRAME: (120, 80), POT: (50, 50)}
+DEFAULT_SIZE: Final = {GREENHOUSE: (200, 300), COLD_FRAME: (120, 80), POT: (50, 50), FABRIC_POT: (50, 50), RAISED_BED: (122, 244)}
 
 # How much warmer the coldest moment of the night is than in the open, in °C.
 NIGHT_WARMTH_C: Final = {GREENHOUSE: 3.0, COLD_FRAME: 2.0}
@@ -57,7 +61,9 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
     "en": {
         "name.greenhouse": "Greenhouse",
         "name.cold_frame": "Cold frame",
-        "name.pot": "Pot",
+        "name.pot": "Flower Pot",
+        "name.raised_bed": "Raised Garden Bed",
+        "name.fabric_pot": "Fabric Pot",
         "in.greenhouse": "in the greenhouse",
         "in.cold_frame": "in the cold frame",
         "for.greenhouse": "for the greenhouse",
@@ -106,7 +112,7 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
 
 
 def place_text(language: str, key: str, **kwargs: object) -> str:
-    """Return a text about a place in the given language, falling back to Dutch."""
+    """Return a text about a place in the given language, falling back to English."""
     value = TEXTS.get(language, {}).get(key) or TEXTS[DEFAULT_LANGUAGE][key]
     return value.format(**kwargs) if kwargs else value
 
@@ -174,7 +180,7 @@ def place_months(
 
 def too_cold(low: float, min_temp_c: float, location: str) -> bool:
     """Return whether a night with this forecast low is too cold for a plant in this place."""
-    if location == POT and min_temp_c < 0:
+    if location in CONTAINERS and min_temp_c < 0:
         min_temp_c = min(0.0, min_temp_c + POT_HARDINESS_LOSS_C)
     return low + NIGHT_WARMTH_C.get(location, 0.0) < min_temp_c
 
@@ -182,9 +188,9 @@ def too_cold(low: float, min_temp_c: float, location: str) -> bool:
 def cold_advice(language: str, at_risk: Mapping[str, list[str]]) -> list[str]:
     """Return what to do for the plants at risk that are not in open ground."""
     return [
-        place_text(language, f"advice.{location}", crops=", ".join(at_risk[location]))
+        place_text(language, f"advice.{POT if location == FABRIC_POT else location}", crops=", ".join(at_risk[location]))
         for location in LOCATIONS
-        if location != OPEN and at_risk.get(location)
+        if location != OPEN and location != RAISED_BED and at_risk.get(location)
     ]
 
 
@@ -194,8 +200,8 @@ def cold_advice(language: str, at_risk: Mapping[str, list[str]]) -> list[str]:
 def dry_days_for(high: float | None, location: str) -> int:
     """Return how many days without water a bed in this place can take."""
     if high is None:
-        return 2 if location != OPEN else 3
-    if location == POT:
+        return 3 if location in (OPEN, RAISED_BED) else 2
+    if location in CONTAINERS:
         return 1 if high >= 22 else 2 if high >= 15 else 4
     if location in COVERED:
         if high < 8:
@@ -213,7 +219,7 @@ def rain_needed(normal_mm: float, location: str) -> float | None:
     if location in COVERED:
         return None
     # Leaves keep much of the rain off a pot.
-    return normal_mm * 2 if location == POT else normal_mm
+    return normal_mm * 2 if location in CONTAINERS else normal_mm
 
 
 # ---------- what is possible earlier (or longer) under glass ----------

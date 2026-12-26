@@ -235,9 +235,9 @@ save_bed:
           translation_key: bed_location
           options:
             - open
-            - greenhouse
-            - cold_frame
+            - raised_bed
             - pot
+            - fabric_pot
     x:
       required: false
       selector:

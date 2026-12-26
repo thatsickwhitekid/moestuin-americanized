@@ -262,7 +262,9 @@
         "open": "Open ground",
         "greenhouse": "Greenhouse",
         "cold_frame": "Cold frame",
-        "pot": "Pot"
+        "pot": "Flower Pot",
+        "raised_bed": "Raised Garden Bed",
+        "fabric_pot": "Fabric Pot"
       }
     },
     "wizard_place": {

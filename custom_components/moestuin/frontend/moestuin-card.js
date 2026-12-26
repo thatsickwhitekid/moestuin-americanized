@@ -5,7 +5,7 @@
 
 import { displayUnits, metricHarvest, readLength, splitLength, usesUSUnits } from "./moestuin-units.js";
 
-const CARD_VERSION = "0.34.0";
+const CARD_VERSION = "0.34.1";
 
 const ACTIONS = ["sow_indoors", "sow_outdoors", "plant_out", "harvest"];
 const LOG_ACTIONS = ["sow_indoors", "sow_outdoors", "plant_out", "set_out", "fertilize", "water", "problem", "harvest"];
@@ -572,13 +572,15 @@ const I18N = {
 };
 
 // Where a bed is: open ground, greenhouse, cold frame or pot.
-const PLACES = ["open", "greenhouse", "cold_frame", "pot"];
-const PLACE_ICONS = { open: "mdi:sprout", greenhouse: "mdi:greenhouse", cold_frame: "mdi:window-closed-variant", pot: "mdi:pot-mix" };
+const PLACES = ["open", "raised_bed", "pot", "fabric_pot"];
+const LEGACY_PLACES = ["greenhouse", "cold_frame"];
+const savedPlace = (place) => PLACES.includes(place) || LEGACY_PLACES.includes(place) ? place : "open";
+const PLACE_ICONS = { open: "mdi:sprout", raised_bed: "mdi:flower-outline", fabric_pot: "mdi:sack", greenhouse: "mdi:greenhouse", cold_frame: "mdi:window-closed-variant", pot: "mdi:pot-mix" };
 const PLACE_TEXT = {
   en: {
     title: "Place",
     sow_here: "Sow here",
-    name: { open: "Open ground", greenhouse: "Greenhouse", cold_frame: "Cold frame", pot: "Pot" },
+    name: { open: "Open Ground", raised_bed: "Raised Garden Bed", pot: "Flower Pot", fabric_pot: "Fabric Pot", greenhouse: "Greenhouse", cold_frame: "Cold Frame" },
     hint: {
       greenhouse: "In the greenhouse the season starts about a month earlier and lasts longer. Rain does not count, so water it yourself. Frost warnings allow for 3 degrees of extra warmth.",
       cold_frame: "In a cold frame hardy crops can start about a month earlier. Tender plants wait until they can go outside. Rain does not count, so water it yourself.",
@@ -593,7 +595,7 @@ const PLACE_TEXT = {
   fr: {
     title: "Emplacement",
     sow_here: "Semer ici",
-    name: { open: "Pleine terre", greenhouse: "Serre", cold_frame: "Châssis froid", pot: "Pot" },
+    name: { open: "Pleine terre", raised_bed: "Carré surélevé", fabric_pot: "Pot en tissu", greenhouse: "Serre", cold_frame: "Châssis froid", pot: "Pot" },
     hint: {
       greenhouse: "Sous serre, la saison commence environ un mois plus tôt et dure plus longtemps. La pluie ne compte pas : arrosez vous-même. Les alertes de gel tiennent compte de 3 degrés de plus.",
       cold_frame: "Sous châssis froid, les cultures rustiques peuvent commencer environ un mois plus tôt. Les plantes frileuses attendent de pouvoir aller dehors. La pluie ne compte pas : arrosez vous-même.",
@@ -608,7 +610,7 @@ const PLACE_TEXT = {
   de: {
     title: "Standort",
     sow_here: "Hier säen",
-    name: { open: "Freiland", greenhouse: "Gewächshaus", cold_frame: "Frühbeet", pot: "Topf" },
+    name: { open: "Freiland", raised_bed: "Hochbeet", fabric_pot: "Stofftopf", greenhouse: "Gewächshaus", cold_frame: "Frühbeet", pot: "Topf" },
     hint: {
       greenhouse: "Im Gewächshaus beginnt die Saison etwa einen Monat früher und dauert länger. Regen zählt nicht, gieße also selbst. Frostwarnungen rechnen mit 3 Grad mehr Wärme.",
       cold_frame: "Im Frühbeet können winterharte Kulturen etwa einen Monat früher starten. Frostempfindliche Pflanzen warten, bis sie nach draußen können. Regen zählt nicht, gieße also selbst.",
@@ -1651,7 +1653,7 @@ class MoestuinCard extends HTMLElement {
       // Lay the plant emojis out in a small grid inside the bed.
       const cols = Math.max(1, Math.floor(b.width / 45));
       const cell = Math.min(b.width / cols, 45);
-      const place = PLACES.includes(b.location) ? b.location : "open";
+      const place = savedPlace(b.location);
       const pot = place === "pot";
       const icons = pot
         ? inBed.slice(0, 1).map((p) => this._svgIcon(p, b.x + b.width / 2, b.y + b.length / 2, Math.min(b.width, b.length) * 0.75)).join("")
@@ -1676,7 +1678,7 @@ class MoestuinCard extends HTMLElement {
     let detail = "";
     if (sel) {
       const inBed = plants.filter((p) => p.bed_id === sel.id);
-      const selPlace = PLACES.includes(sel.location) ? sel.location : "open";
+      const selPlace = savedPlace(sel.location);
       const enemies = new Set();
       for (const p of inBed.filter((x) => !x.harvested)) {
         for (const id of this._cropById(p.crop_id)?.enemies || []) {
@@ -1707,9 +1709,10 @@ class MoestuinCard extends HTMLElement {
         </div>
         <div class="place-row" role="group" aria-label="${esc(PLACE_TEXT[this._lang].title)}">
           <b>${esc(PLACE_TEXT[this._lang].title)}</b>
+          ${LEGACY_PLACES.includes(selPlace) ? `<span class="pill">${esc(PLACE_TEXT[this._lang].name[selPlace])}</span>` : ""}
           ${PLACES.map((p) => `<button class="pill place-btn ${p === selPlace ? "on" : ""}" data-place="${p}" aria-pressed="${p === selPlace}"><ha-icon icon="${PLACE_ICONS[p]}"></ha-icon>${esc(PLACE_TEXT[this._lang].name[p])}</button>`).join("")}
         </div>
-        ${PLACE_TEXT[this._lang].hint[selPlace] ? `<div class="muted small">${esc(PLACE_TEXT[this._lang].hint[selPlace])}</div>` : ""}
+        ${PLACE_TEXT[this._lang].hint[selPlace === "fabric_pot" ? "pot" : selPlace] ? `<div class="muted small">${esc(PLACE_TEXT[this._lang].hint[selPlace === "fabric_pot" ? "pot" : selPlace])}</div>` : ""}
         ${enemies.size ? `<div class="nb-alert bad">⚠️ ${esc(t.bed_enemy([...enemies].join(", ")))}</div>` : ""}
         ${sel.water ? `<div class="water-row ${sel.water.needs ? "needs" : ""}">
           <span class="w-drop">💧</span>

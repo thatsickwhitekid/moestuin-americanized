@@ -109,6 +109,20 @@ async def test_new_beds_get_a_name_and_size(hass: HomeAssistant, entry) -> None:
     assert (changed["location"], changed["name"], changed["width"]) == ("open", "Aardbeienpot", 50)
 
 
+async def test_raised_and_fabric_places(hass: HomeAssistant, entry) -> None:
+    """The new options save separately and retain expected water and frost behavior."""
+    from custom_components.moestuin.locations import dry_days_for, rain_needed
+
+    raised = await _bed(hass, "raised_bed")
+    fabric = await _bed(hass, "fabric_pot")
+    assert (raised["name"], raised["location"]) == ("Raised Garden Bed", "raised_bed")
+    assert (fabric["name"], fabric["location"]) == ("Fabric Pot", "fabric_pot")
+    assert rain_needed(5, "raised_bed") == rain_needed(5, OPEN)
+    assert rain_needed(5, "fabric_pot") == rain_needed(5, "pot")
+    assert dry_days_for(25, "fabric_pot") == dry_days_for(25, "pot")
+    assert too_cold(-3, -5, "fabric_pot") and not too_cold(-3, -5, "raised_bed")
+
+
 async def test_beds_from_before_stay_open_ground(hass: HomeAssistant, hass_storage, entry) -> None:
     """Beds saved by an older version have no place and count as open ground."""
     from custom_components.moestuin.garden import STORAGE_KEY, Garden

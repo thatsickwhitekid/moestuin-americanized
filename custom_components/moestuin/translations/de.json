@@ -262,7 +262,9 @@
         "open": "Freiland",
         "greenhouse": "Gewächshaus",
         "cold_frame": "Frühbeet",
-        "pot": "Topf"
+        "pot": "Blumentopf",
+        "raised_bed": "Hochbeet",
+        "fabric_pot": "Stofftopf"
       }
     },
     "wizard_place": {

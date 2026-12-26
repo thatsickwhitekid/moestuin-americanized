@@ -262,7 +262,9 @@
         "open": "Pleine terre",
         "greenhouse": "Serre",
         "cold_frame": "Châssis froid",
-        "pot": "Pot"
+        "pot": "Pot de fleurs",
+        "raised_bed": "Carré surélevé",
+        "fabric_pot": "Pot en tissu"
       }
     },
     "wizard_place": {
