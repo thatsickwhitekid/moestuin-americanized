@@ -121,6 +121,12 @@ class Variety:
                 names.append(short)
         return names
 
+    def qualified_aliases(self, crop: Crop) -> Iterable[str]:
+        """Keep cultivar names with alternate or legacy crop prefixes searchable."""
+        for short in self.short_names:
+            for alias in crop.aliases:
+                yield f"{alias} {short}"
+
     @classmethod
     def from_dict(cls, crop_id: str, data: dict[str, Any]) -> Variety:
         """Create a variety from its JSON form."""
@@ -143,11 +149,16 @@ def _local_names(crops: list[Crop], translations: Translations) -> dict[str, str
     """
     found: dict[str, str] = {}
     for crop in crops:
-        found.setdefault(crop.name(translations.language).casefold(), crop.id)
+        found.setdefault(_name_key(crop.name(translations.language)), crop.id)
     for crop in crops:
         for alias in translations.aliases.get(crop.id, []):
-            found.setdefault(alias.casefold(), crop.id)
+            found.setdefault(_name_key(alias), crop.id)
     return found
+
+
+def _name_key(name: str) -> str:
+    """Ignore case, extra whitespace and smart apostrophes in names."""
+    return " ".join(name.replace("’", "'").split()).casefold()
 
 
 class CropDatabase:
@@ -279,7 +290,7 @@ class CropDatabase:
 
     def find_variety(self, name: str) -> Variety | None:
         """Find a variety by id, full name, bare name (Moneymaker) or alias."""
-        wanted = " ".join(name.replace("’", "'").replace('"', "'").split()).casefold()
+        wanted = _name_key(name.replace('"', "'"))
         if variety := self._varieties.get(wanted.replace(" ", "_")):
             return variety
         if self.find(wanted):
@@ -296,16 +307,19 @@ class CropDatabase:
         """
         full: dict[str, Variety] = {}
         bare: dict[str, Variety] = {}
+        legacy: dict[str, Variety] = {}
         for variety in self._varieties.values():
             crop = self._crops[variety.crop_id]
             for name in variety.names.values():
-                full.setdefault(name.casefold(), variety)
+                full.setdefault(_name_key(name), variety)
             for short in [*variety.short_names, *variety.aliases]:
-                bare.setdefault(short.casefold(), variety)
+                bare.setdefault(_name_key(short), variety)
                 for name in crop.names.values():
-                    full.setdefault(f"{name} {short}".casefold(), variety)
-        index = {**bare, **full}
-        for name, variety in list(index.items()):
+                    full.setdefault(_name_key(f"{name} {short}"), variety)
+            for alias in variety.qualified_aliases(crop):
+                legacy.setdefault(_name_key(alias), variety)
+        index = {**legacy, **bare, **full}
+        for name, variety in [*full.items(), *bare.items(), *legacy.items()]:
             index.setdefault(name.replace("'", ""), variety)
         return index
 
@@ -340,14 +354,14 @@ class CropDatabase:
         # An id as the app sends it goes before a name that somebody typed.
         if crop := self._crops.get(name):
             return crop
-        wanted = name.strip().casefold()
+        wanted = _name_key(name)
         if crop := self._crops.get(self._local_names.get(wanted, wanted)):
             return crop
         for crop in self._crops.values():
-            if any(wanted == value.casefold() for value in crop.names.values()):
+            if any(wanted == _name_key(value) for value in crop.names.values()):
                 return crop
         for crop in self._crops.values():
-            if any(wanted == alias.casefold() for alias in crop.aliases):
+            if any(wanted == _name_key(alias) for alias in crop.aliases):
                 return crop
         return None
 

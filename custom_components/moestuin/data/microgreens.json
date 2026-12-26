@@ -290,7 +290,7 @@
    "id": "rocket",
    "name": {
     "nl": "Rucola",
-    "en": "Rocket"
+    "en": "Arugula"
    },
    "latin": "Eruca vesicaria",
    "level": "easy",
@@ -310,7 +310,7 @@
    "regrow": false,
    "aliases": [
     "Rucolakers",
-    "Arugula"
+    "Rocket"
    ],
    "tips": {
     "grow": {
@@ -821,7 +821,7 @@
    "id": "beetroot",
    "name": {
     "nl": "Rode biet",
-    "en": "Beetroot"
+    "en": "Beet"
    },
    "latin": "Beta vulgaris",
    "level": "medium",
@@ -844,7 +844,8 @@
    "regrow": false,
    "aliases": [
     "Biet",
-    "Beet"
+    "Beetroot",
+    "Beets"
    ],
    "tips": {
     "grow": {
@@ -853,7 +854,7 @@
     },
     "taste": {
      "nl": "Aards en zoet, als rode biet.",
-     "en": "Earthy and sweet, like beetroot."
+     "en": "Earthy and sweet, like beet."
     },
     "dishes": {
      "nl": "Met geitenkaas en walnoot, op een carpaccio, bij linzen.",
@@ -903,7 +904,7 @@
    "id": "coriander",
    "name": {
     "nl": "Koriander",
-    "en": "Coriander"
+    "en": "Cilantro"
    },
    "latin": "Coriandrum sativum",
    "level": "hard",
@@ -925,7 +926,7 @@
    "special": true,
    "regrow": false,
    "aliases": [
-    "Cilantro"
+    "Coriander"
    ],
    "tips": {
     "grow": {
@@ -1061,7 +1062,7 @@
     },
     "taste": {
      "nl": "Verrassend zoet, als rauwe suikermais.",
-     "en": "Surprisingly sweet, like raw sweetcorn."
+     "en": "Surprisingly sweet, like raw sweet corn."
     },
     "dishes": {
      "nl": "Op een dessert, in een salade met garnalen, als snack.",
@@ -1114,7 +1115,7 @@
    "id": "linseed",
    "name": {
     "nl": "Lijnzaad",
-    "en": "Linseed"
+    "en": "Flaxseed"
    },
    "latin": "Linum usitatissimum",
    "level": "medium",
@@ -1136,7 +1137,7 @@
     "Vlas",
     "Vlaskiem",
     "Flax",
-    "Flaxseed"
+    "Linseed"
    ],
    "tips": {
     "grow": {
@@ -1369,7 +1370,7 @@
     },
     "taste": {
      "nl": "Zoet, als anijs en drop.",
-     "en": "Sweet, like aniseed and liquorice."
+     "en": "Sweet, like aniseed and licorice."
     },
     "dishes": {
      "nl": "Bij vis, op een fruitsalade, door yoghurt.",

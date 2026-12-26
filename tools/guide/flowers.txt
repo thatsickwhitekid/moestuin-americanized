@@ -164,7 +164,7 @@ Versierde paastaart, lentesalade, ijsblokjes.|Decorated Easter cake, spring sala
 |9,10|3,9,10|4,5|p|m|l|w|-25|25|30||5
 Zaad heeft een koudeperiode nodig. Houdt van kalkrijke grond. Alleen uit eigen tuin plukken.|Seed needs a cold period. Likes limy soil. Pick only from your own garden.
 Zoet en geurig.|Sweet and fragrant.|Bloemen rauw, in thee of siroop.|Flowers raw, in tea or syrup.
-Salade met veldsla en biet, siroop, thee.|Salad with lamb's lettuce and beetroot, syrup, tea.
+Salade met veldsla en biet, siroop, thee.|Salad with mâche and beet, syrup, tea.
 !Contact met de plant kan huidontsteking geven.|Contact with the plant can cause skin irritation.
 @red_clover|Rode klaver|Red clover|Trifolium pratense|fabaceae|seed||Rode weideklaver|globe:#b8457f
 |3,4,5,8||5,6,7,8,9|z|m|l|a|-20|15|20|90|6
@@ -242,8 +242,8 @@ Oswegothee, salade, kip met bergamot.|Oswego tea, salad, chicken with bee balm.
 @anise_hyssop|Dropplant|Anise hyssop|Agastache foeniculum|lamiaceae|seed|kf|Anijshysop;Agastache|spike:#8d6fc4
 3,4|5|5,6|7,8,9,10|z|l|l|w|-15|35|40|100|15
 Zaad heeft licht nodig: niet afdekken. Magneet voor bijen en vlinders.|Seed needs light: do not cover. A magnet for bees and butterflies.
-Zoet anijs en drop.|Sweet anise and liquorice.|Bloemen en blad vers in thee en desserts.|Flowers and leaves fresh in tea and desserts.
-Dropthee, perziksalade, ijs.|Liquorice tea, peach salad, ice cream.
+Zoet anijs en drop.|Sweet anise and licorice.|Bloemen en blad vers in thee en desserts.|Flowers and leaves fresh in tea and desserts.
+Dropthee, perziksalade, ijs.|Licorice tea, peach salad, ice cream.
 @pineapple_sage|Ananassalie|Pineapple sage|Salvia elegans|lamiaceae|plant|kf||spike:#e0344a
 ||5|8,9,10,11|z|m|m|w|0|60|70||
 Bloeit laat in het jaar; zet hem in een pot en haal hem voor de vorst binnen.|Flowers late in the year; keep in a pot and bring in before frost.
@@ -259,7 +259,7 @@ Bloemensalade, gestoofde wortel, versierd dessert.|Flower salad, braised root, d
 Winterharde soort: knip in het voorjaar terug en dek de voet in de winter af.|Hardy species: cut back in spring and mulch the base in winter.
 Bloem licht zurig, bes zoet-peperig.|Flower slightly tart, berry sweet and peppery.|Bloemen als versiering, rijpe donkere bessen rauw of in jam.|Flowers as garnish, ripe dark berries raw or in jam.
 Fuchsiajam, dessertversiering, fruitsalade.|Fuchsia jam, dessert garnish, fruit salad.
-@fireweed|Wilgenroosje|Rosebay willowherb|Chamaenerion angustifolium|onagraceae|seed||Fireweed;Ivan chai|spike:#c94f9c
+@fireweed|Wilgenroosje|Fireweed|Chamaenerion angustifolium|onagraceae|seed||Ivan chai;Rosebay willowherb|spike:#c94f9c
 |3,4,9,10|4|4,5,7,8|z|m|l|a|-30|40|50|365|8
 Kan woekeren met wortels en pluis: knip af voor het zaad rijp is.|Can spread by root and seed: cut before the seed ripens.
 Scheut aspergeachtig, bloem mild.|Shoots like asparagus, flowers mild.|Jonge scheuten koken; bloemen rauw of in gelei.|Cook young shoots; flowers raw or in jelly.

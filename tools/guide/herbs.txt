@@ -1,7 +1,7 @@
 @thai_basil|Thaise basilicum|Thai basil|Ocimum basilicum var. thyrsiflora|lamiaceae|seed||Horapa|=basil
 3,4,5||5,6|6,7,8,9|z|m|m|r|10|25|30|60|18
 Zeer warmteminnend: het best in kas of op de vensterbank. Knijp bloemknoppen weg voor meer blad.|Very heat-loving: best under glass or on the windowsill. Pinch out flower buds for more leaves.
-Anijs, drop en basilicum.|Anise, liquorice and basil.|Op het laatst toevoegen, of rauw.|Add at the end, or use raw.
+Anijs, drop en basilicum.|Anise, licorice and basil.|Op het laatst toevoegen, of rauw.|Add at the end, or use raw.
 Groene curry, pho, roerbak met kip.|Green curry, pho, chicken stir-fry.
 @lemon_basil|Citroenbasilicum|Lemon basil|Ocimum × africanum|lamiaceae|seed||Kemangi|=basil
 3,4,5||5,6|6,7,8,9|z|m|m|r|10|25|30|60|18
@@ -72,7 +72,7 @@ Geroosterde groenten, kruidenolie, thee.|Roast vegetables, herb oil, tea.
 3,4||4,5,9|4,5,6,7,8,9,10|z|l|l|w|-20|30|35||15
 Vaste plant: knip in het voorjaar terug tot boven het oude hout.|Perennial: cut back in spring to just above the old wood.
 Peperig en krachtig.|Peppery and strong.|Meekoken met bonen en stoofpotten.|Cook with beans and stews.
-Tuinbonen met bonenkruid, linzensoep, worst.|Broad beans with savory, lentil soup, sausage.
+Tuinbonen met bonenkruid, linzensoep, worst.|Fava beans with savory, lentil soup, sausage.
 @greek_oregano|Griekse oregano|Greek oregano|Origanum vulgare subsp. hirtum|lamiaceae|plant|||=oregano
 3,4||4,5,9|6,7,8,9|z|l|l|w|-15|30|35||15
 De sterkste smaak krijg je net voor de bloei, in volle zon en op arme grond.|Strongest flavour just before flowering, in full sun and poor soil.
@@ -108,7 +108,7 @@ Sofrito, pho, Caribische stoofpot.|Sofrito, pho, Caribbean stew.
 3,4|5|5|8,9|z|l|l|w|5|10|20|120|15
 Heeft een lange, warme zomer nodig. Oogst als de zaden bruin worden.|Needs a long, warm summer. Harvest when seeds turn brown.
 Warm, aards.|Warm, earthy.|Zaden roosteren en malen.|Toast and grind the seeds.
-Hummus, chili, komijnekaas.|Hummus, chilli, cumin cheese.
+Hummus, chili, komijnekaas.|Hummus, chili, cumin cheese.
 @caraway|Karwij|Caraway|Carum carvi|apiaceae|seed||Kummel|=dill
 |3,4,8||6,7|z|m|m|r|-20|20|30|420|8
 Tweejarig: zaad oogst je in het tweede jaar, vroeg in de ochtend tegen uitvallen.|Biennial: harvest seed in the second year, early in the morning so it does not drop.
@@ -252,14 +252,14 @@ Kruidenthee, siroop, honing met bloemblaadjes.|Herbal tea, syrup, honey with pet
 3,4||4,5,9|6,7,8,9,10|z|l|l|w|-20|30|35||15
 Bloeit lang en trekt veel bijen aan.|Flowers for a long time and attracts many bees.
 Munt met oregano.|Mint with oregano.|Blad meebakken met paddenstoelen.|Fry leaves with mushrooms.
-Paddenstoelen met nepitella, artisjok, gegrilde courgette.|Mushrooms with nepitella, artichoke, grilled courgette.
+Paddenstoelen met nepitella, artisjok, gegrilde courgette.|Mushrooms with nepitella, artichoke, grilled zucchini.
 !Niet in grote hoeveelheden en niet bij zwangerschap.|Not in large amounts and not when pregnant.
-@licorice|Zoethout|Liquorice|Glycyrrhiza glabra|fabaceae|plant|||root:#a8793f
+@licorice|Zoethout|Licorice|Glycyrrhiza glabra|fabaceae|plant||Liquorice|root:#a8793f
 3,4||4,5|10,11|z|m|m|r|-12|50|70||15
 Diepe, losse grond nodig. Wortels oogst je na 3 jaar.|Needs deep, loose soil. Harvest roots after 3 years.
-Zeer zoet, drop.|Very sweet, liquorice.|Wortel kauwen of in thee trekken.|Chew the root or steep in tea.
-Zoethoutthee, drop, siroop.|Liquorice tea, liquorice, syrup.
-!Eet niet te veel en niet bij hoge bloeddruk, plaspillen of zwangerschap: zoethout kan de bloeddruk verhogen.|Do not eat much, and not with high blood pressure, diuretics or pregnancy: liquorice can raise blood pressure.
+Zeer zoet, drop.|Very sweet, licorice.|Wortel kauwen of in thee trekken.|Chew the root or steep in tea.
+Zoethoutthee, drop, siroop.|Licorice tea, licorice, syrup.
+!Eet niet te veel en niet bij hoge bloeddruk, plaspillen of zwangerschap: zoethout kan de bloeddruk verhogen.|Do not eat much, and not with high blood pressure, diuretics or pregnancy: licorice can raise blood pressure.
 @sichuan_pepper|Sichuanpeper|Sichuan pepper|Zanthoxylum simulans|rutaceae|plant||Szechuanpeper|berry:#b8443a
 ||3,4,10|9,10|z|m|m|w|-20|200|250||
 Winterharde struik met stekels. Oogst als de rode doosjes openspringen.|Hardy thorny shrub. Harvest when the red husks split open.

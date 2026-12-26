@@ -73,7 +73,7 @@
    "id": "courgette",
    "name": {
     "nl": "Courgette",
-    "en": "Courgette"
+    "en": "Zucchini"
    },
    "kind": "seed",
    "family": "cucurbitaceae",
@@ -102,7 +102,10 @@
    "min_temp_c": 10,
    "spacing_cm": 100,
    "days_to_harvest": 60,
-   "aliases": []
+   "aliases": [
+    "Courgette",
+    "Courgettes"
+   ]
   },
   {
    "id": "pumpkin",
@@ -143,7 +146,7 @@
    "id": "bell_pepper",
    "name": {
     "nl": "Paprika",
-    "en": "Sweet pepper"
+    "en": "Bell pepper"
    },
    "kind": "seed",
    "family": "solanaceae",
@@ -170,7 +173,7 @@
    "days_to_harvest": 130,
    "aliases": [
     "Paprika's",
-    "Bell pepper"
+    "Sweet pepper"
    ]
   },
   {
@@ -210,7 +213,7 @@
    "id": "eggplant",
    "name": {
     "nl": "Aubergine",
-    "en": "Aubergine"
+    "en": "Eggplant"
    },
    "kind": "seed",
    "family": "solanaceae",
@@ -236,7 +239,8 @@
    "days_to_harvest": 130,
    "aliases": [
     "Eierplant",
-    "Eggplant"
+    "Aubergine",
+    "Aubergines"
    ]
   },
   {
@@ -361,7 +365,7 @@
    "id": "rocket",
    "name": {
     "nl": "Rucola",
-    "en": "Rocket"
+    "en": "Arugula"
    },
    "kind": "seed",
    "family": "brassicaceae",
@@ -395,14 +399,14 @@
    "aliases": [
     "Raketsla",
     "Rucolasla",
-    "Arugula"
+    "Rocket"
    ]
   },
   {
    "id": "lambs_lettuce",
    "name": {
     "nl": "Veldsla",
-    "en": "Lamb's lettuce"
+    "en": "Mâche"
    },
    "kind": "seed",
    "family": "caprifoliaceae",
@@ -427,7 +431,11 @@
    "min_temp_c": -10,
    "spacing_cm": 10,
    "days_to_harvest": 70,
-   "aliases": []
+   "aliases": [
+    "Lamb's lettuce",
+    "Mache",
+    "Corn salad"
+   ]
   },
   {
    "id": "swiss_chard",
@@ -751,7 +759,7 @@
    "id": "beetroot",
    "name": {
     "nl": "Rode biet",
-    "en": "Beetroot"
+    "en": "Beet"
    },
    "kind": "seed",
    "family": "amaranthaceae",
@@ -779,7 +787,9 @@
    "aliases": [
     "Biet",
     "Tuinbiet",
-    "Tuinbieten"
+    "Tuinbieten",
+    "Beetroot",
+    "Beets"
    ]
   },
   {
@@ -817,7 +827,7 @@
    "id": "celeriac",
    "name": {
     "nl": "Knolselderij",
-    "en": "Celeriac"
+    "en": "Celery root"
    },
    "kind": "seed",
    "family": "apiaceae",
@@ -843,7 +853,8 @@
    "spacing_cm": 40,
    "days_to_harvest": 180,
    "aliases": [
-    "Knolselder"
+    "Knolselder",
+    "Celeriac"
    ]
   },
   {
@@ -1046,7 +1057,7 @@
    "id": "snow_pea",
    "name": {
     "nl": "Peul",
-    "en": "Mangetout"
+    "en": "Snow pea"
    },
    "kind": "seed",
    "family": "fabaceae",
@@ -1073,14 +1084,15 @@
    "aliases": [
     "Peulen",
     "Peultjes",
-    "Snow pea"
+    "Mangetout",
+    "Snow peas"
    ]
   },
   {
    "id": "broad_bean",
    "name": {
     "nl": "Tuinboon",
-    "en": "Broad bean"
+    "en": "Fava bean"
    },
    "kind": "seed",
    "family": "fabaceae",
@@ -1105,14 +1117,16 @@
    "aliases": [
     "Labboon",
     "Labbonen",
-    "Tuinbonen"
+    "Tuinbonen",
+    "Broad bean",
+    "Fava beans"
    ]
   },
   {
    "id": "green_bean",
    "name": {
     "nl": "Sperzieboon",
-    "en": "French bean"
+    "en": "Green bean"
    },
    "kind": "seed",
    "family": "fabaceae",
@@ -1144,7 +1158,10 @@
     "Bonen",
     "Struikboon",
     "Struiksnijboon",
-    "Green bean"
+    "French bean",
+    "Green beans",
+    "String bean",
+    "Snap bean"
    ]
   },
   {
@@ -1188,7 +1205,7 @@
    "id": "sweet_corn",
    "name": {
     "nl": "Suikermais",
-    "en": "Sweetcorn"
+    "en": "Sweet corn"
    },
    "kind": "seed",
    "family": "poaceae",
@@ -1218,7 +1235,7 @@
    "aliases": [
     "Mais",
     "Maïs",
-    "Sweet corn"
+    "Sweetcorn"
    ]
   },
   {
@@ -1457,7 +1474,7 @@
    "id": "coriander",
    "name": {
     "nl": "Koriander",
-    "en": "Coriander"
+    "en": "Cilantro"
    },
    "kind": "seed",
    "family": "apiaceae",
@@ -1485,7 +1502,9 @@
    "min_temp_c": -5,
    "spacing_cm": 15,
    "days_to_harvest": 45,
-   "aliases": []
+   "aliases": [
+    "Coriander"
+   ]
   },
   {
    "id": "thyme",
@@ -2126,7 +2145,7 @@
    "id": "spring_onion",
    "name": {
     "nl": "Lente-ui",
-    "en": "Spring onion"
+    "en": "Scallion"
    },
    "kind": "seed",
    "family": "amaryllidaceae",
@@ -2155,7 +2174,12 @@
    "min_temp_c": -5,
    "spacing_cm": 5,
    "days_to_harvest": 60,
-   "aliases": []
+   "aliases": [
+    "Spring onion",
+    "Scallions",
+    "Green onion",
+    "Green onions"
+   ]
   },
   {
    "id": "chervil",
@@ -2945,7 +2969,7 @@
    "id": "jerusalem_artichoke",
    "name": {
     "nl": "Aardpeer",
-    "en": "Jerusalem artichoke"
+    "en": "Sunchoke"
    },
    "kind": "tuber",
    "family": "asteraceae",
@@ -2971,7 +2995,8 @@
    "spacing_cm": 50,
    "days_to_harvest": 180,
    "aliases": [
-    "Topinamboer"
+    "Topinamboer",
+    "Jerusalem artichoke"
    ]
   },
   {
@@ -3012,7 +3037,7 @@
    "id": "pak_choi",
    "name": {
     "nl": "Paksoi",
-    "en": "Pak choi"
+    "en": "Bok choy"
    },
    "kind": "seed",
    "family": "brassicaceae",
@@ -3039,8 +3064,7 @@
    "spacing_cm": 25,
    "days_to_harvest": 45,
    "aliases": [
-    "Pak choi",
-    "Bok choy"
+    "Pak choi"
    ]
   },
   {
@@ -3081,7 +3105,7 @@
    "id": "cavolo_nero",
    "name": {
     "nl": "Palmkool",
-    "en": "Cavolo nero"
+    "en": "Lacinato kale"
    },
    "kind": "seed",
    "family": "brassicaceae",
@@ -3111,7 +3135,9 @@
    "days_to_harvest": 120,
    "aliases": [
     "Zwarte kool",
-    "Cavolo nero"
+    "Cavolo nero",
+    "Tuscan kale",
+    "Dinosaur kale"
    ]
   },
   {
@@ -3153,7 +3179,7 @@
    "id": "romaine",
    "name": {
     "nl": "Bindsla",
-    "en": "Cos lettuce"
+    "en": "Romaine lettuce"
    },
    "kind": "seed",
    "family": "asteraceae",
@@ -3186,7 +3212,7 @@
    "days_to_harvest": 70,
    "aliases": [
     "Romeinse sla",
-    "Romaine lettuce"
+    "Cos lettuce"
    ]
   },
   {

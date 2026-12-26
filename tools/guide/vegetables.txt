@@ -23,11 +23,11 @@ Pompoenspaghetti met tomatensaus, gratin, carbonara.|Squash spaghetti with tomat
 Pluk ze klein, 5 tot 8 cm, dan blijft de plant doorgeven.|Pick small, 5 to 8 cm, so the plant keeps producing.
 Mild en licht nootachtig.|Mild and slightly nutty.|Heel bakken, grillen of vullen.|Fry whole, grill or stuff.
 Gevulde patisson, ratatouille, barbecuespies.|Stuffed pattypan, ratatouille, barbecue skewers.
-@round_courgette|Ronde courgette|Round courgette|Cucurbita pepo|cucurbitaceae|seed||Bolcourgette;Rondini|=courgette
+@round_courgette|Ronde courgette|Round zucchini|Cucurbita pepo|cucurbitaceae|seed||Bolcourgette;Rondini;Round courgette|=courgette
 4,5|5,6|5,6|7,8,9,10|z|h|h|r|8|90|100|55|14
 Oogst als een tennisbal voor bakken, als een sinaasappel om te vullen.|Harvest at tennis ball size to fry, orange size to stuff.
 Mild en zacht.|Mild and soft.|Vullen, bakken of grillen.|Stuff, fry or grill.
-Gevulde ronde courgette, tian, wok.|Stuffed round courgette, tian, stir-fry.
+Gevulde ronde courgette, tian, wok.|Stuffed round zucchini, tian, stir-fry.
 @cucamelon|Muizenmeloen|Cucamelon|Melothria scabra|cucurbitaceae|seed||Mexicaanse minikomkommer|=gherkin
 4,5||5,6|7,8,9,10|z|m|m|r|8|30|50|75|18
 Klimt langs een netje. Start traag, daarna volgen honderden vruchtjes.|Climbs up a net. Starts slowly, then gives hundreds of fruits.
@@ -47,7 +47,7 @@ Sopropo met ei, karelacurry, roerbak met zwarte bonen.|Bitter melon with egg, ka
 @loofah|Sponskomkommer|Loofah|Luffa aegyptiaca|cucurbitaceae|seed||Luffa|=cucumber
 3,4||6|8,9,10|z|h|h|r|12|80|120|100|20
 Kasplant met lang seizoen. Pluk jong om te eten, of laat rijpen en drogen voor een spons.|Greenhouse plant with a long season. Pick young to eat, or let it dry for a sponge.
-Mild, als courgette.|Mild, like courgette.|Jonge vruchten schillen en bakken.|Peel and fry young fruits.
+Mild, als courgette.|Mild, like zucchini.|Jonge vruchten schillen en bakken.|Peel and fry young fruits.
 Roerbak, soep, curry.|Stir-fry, soup, curry.
 @kiwano|Kiwano|Horned melon|Cucumis metuliferus|cucurbitaceae|seed||Hoornmeloen|=melon
 4||5,6|8,9,10|z|h|h|r|10|60|100|110|18
@@ -77,7 +77,7 @@ Fruitsalade, wok, rauwkost.|Fruit salad, stir-fry, slaw.
 @crosne|Japanse andoorn (crosne)|Chinese artichoke|Stachys affinis|lamiaceae|tuber||Crosne;Andoornknolletjes|tuber:#efe3c4
 ||3,4|10,11,12,1,2|z|m|m|l|-15|25|35|180|
 Rooi pas als het loof is afgestorven. Achterblijvende knolletjes lopen weer uit.|Lift only after the foliage has died. Leftover tubers will sprout again.
-Nootachtig, artisjok en aardpeer.|Nutty, artichoke and Jerusalem artichoke.|Schoon wrijven met zout en kort bakken.|Rub clean with salt and fry briefly.
+Nootachtig, artisjok en aardpeer.|Nutty, artichoke and Sunchoke.|Schoon wrijven met zout en kort bakken.|Rub clean with salt and fry briefly.
 Crosnes in boter, salade, wok.|Crosnes in butter, salad, stir-fry.
 @mashua|Knolcapucien (mashua)|Mashua|Tropaeolum tuberosum|tropaeolaceae|tuber||Knol-Oost-Indische kers|tuber:#e6c04a
 ||4,5|11|z|m|m|r|0|60|80|200|
@@ -87,13 +87,13 @@ Andesstoofpot, ovengroenten, ingelegd.|Andean stew, roast vegetables, pickles.
 @ulluco|Ulluco|Ulluco|Ullucus tuberosus|basellaceae|tuber||Olluco|tuber:#e86aa0
 ||4,5|11,12|p|m|m|r|0|30|50|200|
 Houdt van een koele zomer. Knollen groeien pas in het late najaar: dek af met vlies.|Likes a cool summer. Tubers swell only in late autumn: cover with fleece.
-Aards, als biet en aardappel.|Earthy, like beetroot and potato.|Koken of bakken met schil; blad als spinazie.|Boil or fry with skin; leaves like spinach.
+Aards, als biet en aardappel.|Earthy, like beet and potato.|Koken of bakken met schil; blad als spinazie.|Boil or fry with skin; leaves like spinach.
 Olluquito, salade, soep.|Olluquito, salad, soup.
-@swede|Koolraap|Swede|Brassica napus subsp. rapifera|brassicaceae|seed||Rutabaga|=turnip
+@swede|Koolraap|Rutabaga|Brassica napus subsp. rapifera|brassicaceae|seed||Swede|=turnip
 |5,6||9,10,11,12,1|z|m|m|r|-10|25|40|110|6
 Zaai niet te vroeg vanwege meeldauw. Vorst maakt hem zoeter.|Do not sow too early because of mildew. Frost makes it sweeter.
 Zoet en aards.|Sweet and earthy.|Koken, stampen of roosteren.|Boil, mash or roast.
-Koolraapstamppot, stoofpot, ovenfriet.|Swede mash, stew, oven fries.
+Koolraapstamppot, stoofpot, ovenfriet.|Rutabaga mash, stew, oven fries.
 @tatsoi|Tatsoi|Tatsoi|Brassica rapa subsp. narinosa|brassicaceae|seed||Rozetpaksoi|=pak_choi
 |3,4,7,8,9||4,5,6,9,10,11,12|p|m|m|r|-10|20|25|45|6
 Mooi najaarsgewas dat lichte vorst verdraagt. Net helpt tegen aardvlooien.|Fine autumn crop that tolerates light frost. A net helps against flea beetles.
@@ -102,7 +102,7 @@ Wok met gember, salade, noedelsoep.|Stir-fry with ginger, salad, noodle soup.
 @komatsuna|Komatsuna|Komatsuna|Brassica rapa var. perviridis|brassicaceae|seed||Japanse mosterdspinazie|=turnip_greens
 |3,4,5,8,9||4,5,6,7,9,10,11|p|m|m|r|-10|15|25|40|6
 Snelle groeier: na 5 weken jong blad. Zaai in de zomer liever niet.|Fast: young leaves in 5 weeks. Better not sow in midsummer.
-Tussen spinazie en paksoi.|Between spinach and pak choi.|Rauw, wokken of inmaken.|Raw, stir-fried or pickled.
+Tussen spinazie en paksoi.|Between spinach and bok choy.|Rauw, wokken of inmaken.|Raw, stir-fried or pickled.
 Misosoep, roerbak, salade.|Miso soup, stir-fry, salad.
 @choy_sum|Choisum|Choy sum|Brassica rapa var. parachinensis|brassicaceae|seed||Choy sum|=pak_choi
 |4,5,7,8||6,7,8,9,10|z|m|m|r|0|15|25|50|8
@@ -230,7 +230,7 @@ Pasta e fagioli, minestrone, bonensalade.|Pasta e fagioli, minestrone, bean sala
 |5,6||9,10|z|m|l|r|5|10|45|110|12
 Oogst de hele plant als de peulen ritselen en droog na op een luchtige plek.|Harvest whole plants when pods rattle and finish drying in an airy place.
 Romig en melig.|Creamy and mealy.|Weken en gaar koken.|Soak and cook until tender.
-Bruinebonensoep, chili, witte bonen in tomatensaus.|Brown bean soup, chilli, baked beans.
+Bruinebonensoep, chili, witte bonen in tomatensaus.|Brown bean soup, chili, baked beans.
 !Eet bonen nooit rauw: rauwe bonen bevatten giftig lectine. Kook ze minstens 10 minuten flink door en tot ze gaar zijn.|Never eat beans raw: raw beans contain toxic lectin. Boil hard for at least 10 minutes and until tender.
 @edamame|Sojaboon (edamame)|Edamame|Glycine max|fabaceae|seed||Edamame;Soja|=marrowfat_pea
 4|5|5|8,9|z|m|l|r|3|10|40|95|12
@@ -261,7 +261,7 @@ Meloen en peer.|Melon and pear.|Rauw, rijp geplukt.|Raw, picked ripe.
 Fruitsalade, met ham, smoothie.|Fruit salad, with ham, smoothie.
 @popcorn|Pofmaïs|Popcorn|Zea mays everta|poaceae|seed||Popcornmaïs|=sweet_corn
 4,5|5|5|9,10|z|m|h|r|5|30|70|120|10
-Zaai in een blok, niet in één rij, voor goede bestuiving. Houd hem uit de buurt van suikermaïs.|Sow in a block, not one row, for good pollination. Keep away from sweetcorn.
+Zaai in een blok, niet in één rij, voor goede bestuiving. Houd hem uit de buurt van suikermaïs.|Sow in a block, not one row, for good pollination. Keep away from sweet corn.
 Nootachtig.|Nutty.|Kolven minstens een maand drogen en dan poffen.|Dry cobs for at least a month, then pop.
 Popcorn met zout, karamelpopcorn, topping op soep.|Salted popcorn, caramel popcorn, soup topping.
 @quinoa|Quinoa|Quinoa|Chenopodium quinoa|amaranthaceae|seed|||=red_amaranth
@@ -289,8 +289,8 @@ Zilveruitjes, stoofpot, salade.|Pickled onions, stew, salad.
 Zaai na de langste dag, anders schiet hij door. Bewaart maanden in zand.|Sow after midsummer or it bolts. Stores for months in sand.
 Scherp en stevig.|Hot and firm.|Rauw raspen met wat zout, of roosteren.|Grate raw with a little salt, or roast.
 Rammenas op brood, salade met appel, ovengroenten.|Black radish on bread, salad with apple, roast vegetables.
-@chioggia_beet|Gestreepte biet (Chioggia)|Chioggia beetroot|Beta vulgaris|amaranthaceae|seed||Chioggiabiet;Ringelbiet|=beetroot
+@chioggia_beet|Gestreepte biet (Chioggia)|Chioggia beet|Beta vulgaris|amaranthaceae|seed||Chioggiabiet;Ringelbiet;Chioggia beetroot|=beetroot
 |4,5,6||7,8,9,10|z|m|m|l|-3|10|30|65|8
 Oogst jong, bij 5 tot 7 cm. Dun uit, want elk kluwen geeft meerdere plantjes.|Harvest young, at 5 to 7 cm. Thin, as each cluster gives several seedlings.
 Zoet en mild.|Sweet and mild.|Rauw in dunne plakken: bij koken vervagen de ringen.|Raw in thin slices: the rings fade when cooked.
-Carpaccio van biet, salade met geitenkaas, ovenbiet.|Beetroot carpaccio, salad with goat's cheese, roast beetroot.
+Carpaccio van biet, salade met geitenkaas, ovenbiet.|Beet carpaccio, salad with goat's cheese, roast beet.

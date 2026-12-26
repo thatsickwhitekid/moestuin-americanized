@@ -98,7 +98,7 @@
    },
    "dishes": {
     "nl": "Ratatouille, courgettesoep, gevulde courgette.",
-    "en": "Ratatouille, courgette soup, stuffed courgette."
+    "en": "Ratatouille, zucchini soup, stuffed zucchini."
    }
   },
   "germination_min_c": 15,
@@ -191,7 +191,7 @@
    },
    "care": {
     "nl": "Kiemt traag en warm (20 tot 28°C). Groeit ook goed in een pot op een zonnig terras. Minder water geeft scherpere pepers.",
-    "en": "Germinates slowly and warm (20 to 28°C). Also grows well in a pot on a sunny patio. Less water gives hotter chillies."
+    "en": "Germinates slowly and warm (20 to 28°C). Also grows well in a pot on a sunny patio. Less water gives hotter chilies."
    },
    "taste": {
     "nl": "Pittig tot heet, fruitig.",
@@ -203,7 +203,7 @@
    },
    "dishes": {
     "nl": "Chili con carne, sambal, pasta arrabbiata.",
-    "en": "Chilli con carne, sambal, pasta arrabbiata."
+    "en": "Chili con carne, sambal, pasta arrabbiata."
    }
   },
   "germination_min_c": 20,
@@ -226,7 +226,7 @@
    },
    "care": {
     "nl": "Zeer warmteminnend, eigenlijk een kasplant. Laat 5 tot 6 vruchten per plant staan voor mooie aubergines.",
-    "en": "Very warmth-loving, really a greenhouse plant. Keep 5 to 6 fruits per plant for good aubergines."
+    "en": "Very warmth-loving, really a greenhouse plant. Keep 5 to 6 fruits per plant for good eggplants."
    },
    "taste": {
     "nl": "Mild, romig en licht bitter.",
@@ -238,7 +238,7 @@
    },
    "dishes": {
     "nl": "Moussaka, baba ganoush, aubergine parmigiana.",
-    "en": "Moussaka, baba ganoush, aubergine parmigiana."
+    "en": "Moussaka, baba ganoush, eggplant parmigiana."
    }
   },
   "germination_min_c": 20,
@@ -413,7 +413,7 @@
    },
    "dishes": {
     "nl": "Veldsla met spek en croutons, veldsla met peer en noten.",
-    "en": "Lamb's lettuce with bacon and croutons, with pear and nuts."
+    "en": "Mâche with bacon and croutons, with pear and nuts."
    }
   },
   "germination_min_c": 5,
@@ -763,7 +763,7 @@
    },
    "dishes": {
     "nl": "Bietensalade met geitenkaas, borsjtsj, ingelegde bietjes.",
-    "en": "Beetroot and goat's cheese salad, borscht, pickled beetroot."
+    "en": "Beet and goat's cheese salad, borscht, pickled beet."
    }
   },
   "germination_min_c": 8,
@@ -833,7 +833,7 @@
    },
    "dishes": {
     "nl": "Knolselderijpuree, céleri rémoulade, selderijsoep.",
-    "en": "Celeriac mash, céleri rémoulade, celeriac soup."
+    "en": "Celery root mash, céleri rémoulade, celery root soup."
    }
   },
   "germination_min_c": 15,
@@ -1078,7 +1078,7 @@
    },
    "dishes": {
     "nl": "Roerbak met peultjes, peultjessalade, Aziatische noedels.",
-    "en": "Mangetout stir-fry, mangetout salad, Asian noodles."
+    "en": "Snow pea stir-fry, snow pea salad, Asian noodles."
    }
   },
   "germination_min_c": 5,
@@ -1113,7 +1113,7 @@
    },
    "dishes": {
     "nl": "Tuinbonen met spekjes, tuinbonenpuree, salade met feta.",
-    "en": "Broad beans with bacon, broad bean purée, salad with feta."
+    "en": "Fava beans with bacon, fava bean purée, salad with feta."
    }
   },
   "germination_min_c": 3,
@@ -2163,7 +2163,7 @@
    },
    "dishes": {
     "nl": "Roerbak, Aziatische noedels, gegrilde lente-ui.",
-    "en": "Stir-fry, Asian noodles, grilled spring onions."
+    "en": "Stir-fry, Asian noodles, grilled scallions."
    }
   },
   "germination_min_c": 7,
@@ -2890,7 +2890,7 @@
    },
    "taste": {
     "nl": "Zeer zoet met een licht dropachtige nasmaak.",
-    "en": "Very sweet with a slight liquorice aftertaste."
+    "en": "Very sweet with a slight licorice aftertaste."
    },
    "cooking": {
     "nl": "Blad vers of gedroogd als zoetmiddel.",
@@ -3003,7 +3003,7 @@
    },
    "dishes": {
     "nl": "Aardpeersoep, geroosterde aardpeer, chips.",
-    "en": "Jerusalem artichoke soup, roasted, crisps."
+    "en": "Sunchoke soup, roasted, crisps."
    }
   },
   "germination_min_c": 5,
@@ -3073,7 +3073,7 @@
    },
    "dishes": {
     "nl": "Paksoi met oestersaus, noedelsoep, roerbak.",
-    "en": "Pak choi with oyster sauce, noodle soup, stir-fry."
+    "en": "Bok choy with oyster sauce, noodle soup, stir-fry."
    }
   },
   "germination_min_c": 10,
@@ -3143,7 +3143,7 @@
    },
    "dishes": {
     "nl": "Ribollita, pasta met palmkool, minestrone.",
-    "en": "Ribollita, pasta with cavolo nero, minestrone."
+    "en": "Ribollita, pasta with lacinato kale, minestrone."
    }
   },
   "germination_min_c": 7,
@@ -3213,7 +3213,7 @@
    },
    "dishes": {
     "nl": "Caesarsalade, gegrilde bindsla, wraps.",
-    "en": "Caesar salad, grilled cos lettuce, wraps."
+    "en": "Caesar salad, grilled romaine lettuce, wraps."
    }
   },
   "germination_min_c": 5,

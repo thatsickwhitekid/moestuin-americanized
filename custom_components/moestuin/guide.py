@@ -41,7 +41,7 @@ def _loaded(hass: HomeAssistant) -> MoestuinData | None:
 def _search_names(crop: Crop, variety: Variety | None) -> str:
     """Return the other names a plant can be found by, in every language."""
     if variety:
-        return " ".join([*variety.names.values(), *variety.aliases]).casefold()
+        return " ".join([*variety.names.values(), *variety.aliases, *variety.qualified_aliases(crop)]).casefold()
     return " ".join([*crop.names.values(), *crop.aliases, crop.latin]).casefold()
 
 

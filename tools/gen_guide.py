@@ -139,6 +139,11 @@ def plants(name: str, own_group: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- fruit, grains and more
+MORE_ALIASES = {
+    "cime_di_rapa": ["Cime di rapa", "Rapini"],
+    "nashi": ["Nashi pear"],
+    "wild_rocket": ["Wild rocket"],
+}
 CLASS_GROUP = {"s": "o", "c": "o", "n": "o", "b": "o", "g": "x", "m": "x", "h": "k", "w": "k"}  # the rest: vegetable
 CLASS_COOKING = {
     "s": ("Vers eten, of verwerken tot jam, sap en gebak.", "Eat fresh, or turn into jam, juice and baking."),
@@ -209,7 +214,8 @@ def more_plants() -> list[dict]:
             "sow_indoors": indoors, "sow_outdoors": outdoors, "plant_out": months(po), "harvest": months(harvest),
             "sun": SUN[sun], "water": water, "feeding": feed, "soil": SOIL[soil],
             "min_temp_c": int(low), "spacing_cm": int(sp), "row_spacing_cm": int(row), "days_to_harvest": number(days),
-            "germination_min_c": number(germ), "water_l_m2_week": LITRES[water], "aliases": [], "tips": tips,
+            "germination_min_c": number(germ), "water_l_m2_week": LITRES[water],
+            "aliases": MORE_ALIASES.get(ident, []), "tips": tips,
         })
     return out
 

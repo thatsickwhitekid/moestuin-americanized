@@ -1,16 +1,16 @@
 # Plant names. English¦French¦German
 Tomato¦Tomate¦Tomate
 Cucumber¦Concombre¦Gurke
-Courgette¦Courgette¦Zucchini
+Zucchini¦Courgette¦Zucchini
 Pumpkin¦Potiron¦Kürbis
-Sweet pepper¦Poivron¦Paprika
+Bell pepper¦Poivron¦Paprika
 Chili pepper¦Piment¦Chili
-Aubergine¦Aubergine¦Aubergine
+Eggplant¦Aubergine¦Aubergine
 Lettuce¦Laitue¦Salat
 Endive¦Chicorée endive¦Endivie
 Spinach¦Épinard¦Spinat
-Rocket¦Roquette¦Rucola
-Lamb's lettuce¦Mâche¦Feldsalat
+Arugula¦Roquette¦Rucola
+Mâche¦Mâche¦Feldsalat
 Swiss chard¦Blette¦Mangold
 Kale¦Chou frisé¦Grünkohl
 Brussels sprouts¦Chou de Bruxelles¦Rosenkohl
@@ -20,20 +20,20 @@ Cabbage¦Chou blanc¦Weißkohl
 Kohlrabi¦Chou-rave¦Kohlrabi
 Radish¦Radis¦Radieschen
 Carrot¦Carotte¦Möhre
-Beetroot¦Betterave¦Rote Bete
+Beet¦Betterave¦Rote Bete
 Parsnip¦Panais¦Pastinake
-Celeriac¦Céleri-rave¦Knollensellerie
+Celery root¦Céleri-rave¦Knollensellerie
 Leek¦Poireau¦Lauch
 Onion (sets)¦Oignon (bulbilles)¦Zwiebel (Steckzwiebeln)
 Shallot¦Échalote¦Schalotte
 Garlic¦Ail¦Knoblauch
 Potato¦Pomme de terre¦Kartoffel
 Pea¦Petit pois¦Erbse
-Mangetout¦Pois mangetout¦Zuckererbse
-Broad bean¦Fève¦Dicke Bohne
-French bean¦Haricot vert¦Buschbohne
+Snow pea¦Pois mangetout¦Zuckererbse
+Fava bean¦Fève¦Dicke Bohne
+Green bean¦Haricot vert¦Buschbohne
 Runner bean¦Haricot à rames¦Stangenbohne
-Sweetcorn¦Maïs doux¦Zuckermais
+Sweet corn¦Maïs doux¦Zuckermais
 Strawberry¦Fraise¦Erdbeere
 Rhubarb¦Rhubarbe¦Rhabarber
 Asparagus¦Asperge¦Spargel
@@ -41,7 +41,7 @@ Basil¦Basilic¦Basilikum
 Parsley¦Persil¦Petersilie
 Chives¦Ciboulette¦Schnittlauch
 Dill¦Aneth¦Dill
-Coriander¦Coriandre¦Koriander
+Cilantro¦Coriandre¦Koriander
 Thyme¦Thym¦Thymian
 Gherkin¦Cornichon¦Einlegegurke
 Melon¦Melon¦Melone
@@ -60,7 +60,7 @@ Red cabbage¦Chou rouge¦Rotkohl
 Savoy cabbage¦Chou de Milan¦Wirsing
 Chinese cabbage¦Chou chinois¦Chinakohl
 Onion (from seed)¦Oignon (semis)¦Zwiebel (aus Samen)
-Spring onion¦Oignon nouveau¦Frühlingszwiebel
+Scallion¦Oignon nouveau¦Frühlingszwiebel
 Chervil¦Cerfeuil¦Kerbel
 Oregano¦Origan¦Oregano
 Sage¦Sauge¦Salbei
@@ -84,13 +84,13 @@ Garlic chives¦Ciboulette chinoise¦Schnittknoblauch
 Stevia¦Stévia¦Stevia
 Pot marigold¦Souci¦Ringelblume
 Globe artichoke¦Artichaut¦Artischocke
-Jerusalem artichoke¦Topinambour¦Topinambur
+Sunchoke¦Topinambour¦Topinambur
 Romanesco¦Chou romanesco¦Romanesco
-Pak choi¦Pak choï¦Pak Choi
+Bok choy¦Pak choï¦Pak Choi
 Pointed cabbage¦Chou pointu¦Spitzkohl
-Cavolo nero¦Chou noir de Toscane¦Schwarzkohl
+Lacinato kale¦Chou noir de Toscane¦Schwarzkohl
 Turnip greens¦Fanes de navet¦Stielmus
-Cos lettuce¦Laitue romaine¦Römersalat
+Romaine lettuce¦Laitue romaine¦Römersalat
 Daikon radish¦Radis daïkon¦Daikon-Rettich
 Hamburg parsley¦Persil tubéreux¦Wurzelpetersilie
 Marrowfat pea¦Pois à écosser gris¦Kapuzinererbse
@@ -158,7 +158,7 @@ Meadowsweet¦Reine-des-prés¦Mädesüß
 Valerian¦Valériane¦Baldrian
 Purple coneflower¦Échinacée pourpre¦Purpur-Sonnenhut
 Lesser calamint¦Calament¦Bergminze
-Liquorice¦Réglisse¦Süßholz
+Licorice¦Réglisse¦Süßholz
 Sichuan pepper¦Poivre du Sichuan¦Szechuanpfeffer
 Garlic mustard¦Alliaire¦Knoblauchsrauke
 Chickweed¦Mouron des oiseaux¦Vogelmiere
@@ -215,7 +215,7 @@ Anise hyssop¦Agastache anisée¦Anis-Duftnessel
 Pineapple sage¦Sauge ananas¦Ananassalbei
 Evening primrose¦Onagre¦Nachtkerze
 Fuchsia¦Fuchsia¦Fuchsie
-Rosebay willowherb¦Épilobe en épi¦Schmalblättriges Weidenröschen
+Fireweed¦Épilobe en épi¦Schmalblättriges Weidenröschen
 Dame's rocket¦Julienne des dames¦Nachtviole
 Cuckooflower¦Cardamine des prés¦Wiesenschaumkraut
 Sweet alyssum¦Alysse odorante¦Duftsteinrich
@@ -235,7 +235,7 @@ Butternut squash¦Courge butternut¦Butternutkürbis
 Red kuri squash¦Potimarron¦Hokkaidokürbis
 Spaghetti squash¦Courge spaghetti¦Spaghettikürbis
 Pattypan squash¦Pâtisson¦Patisson
-Round courgette¦Courgette ronde¦Runde Zucchini
+Round zucchini¦Courgette ronde¦Runde Zucchini
 Cucamelon¦Mini-concombre du Mexique¦Mexikanische Minigurke
 Achocha¦Achocha¦Inkagurke
 Bitter melon¦Margose¦Bittermelone
@@ -248,7 +248,7 @@ Yacon¦Yacon¦Yacon
 Chinese artichoke¦Crosne du Japon¦Knollenziest
 Mashua¦Capucine tubéreuse¦Knollige Kapuzinerkresse
 Ulluco¦Ulluque¦Ulluco
-Swede¦Rutabaga¦Steckrübe
+Rutabaga¦Rutabaga¦Steckrübe
 Tatsoi¦Tatsoi¦Tatsoi
 Komatsuna¦Komatsuna¦Komatsuna
 Choy sum¦Choy sum¦Choi Sum
@@ -287,7 +287,7 @@ Welsh onion¦Ciboule¦Winterheckenzwiebel
 Elephant garlic¦Ail éléphant¦Elefantenknoblauch
 Tree onion¦Oignon rocambole¦Etagenzwiebel
 Black radish¦Radis noir¦Schwarzer Rettich
-Chioggia beetroot¦Betterave Chioggia¦Chioggia-Bete
+Chioggia beet¦Betterave Chioggia¦Chioggia-Bete
 Grape¦Raisin¦Weintraube
 Fig¦Figue¦Feige
 Honeyberry¦Camerise¦Haskap
@@ -320,7 +320,7 @@ Quince¦Coing¦Quitte
 Medlar¦Nèfle¦Mispel
 Apple¦Pomme¦Apfel
 Pear¦Poire¦Birne
-Nashi pear¦Poire nashi¦Nashi-Birne
+Asian pear¦Poire nashi¦Nashi-Birne
 Plum¦Prune¦Pflaume
 Blackthorn¦Prunellier¦Schlehe
 Peach¦Pêche¦Pfirsich
@@ -387,11 +387,11 @@ Rocoto pepper¦Piment rocoto¦Rocoto-Chili
 Habanero¦Piment habanero¦Habanero
 Aji pepper¦Piment aji¦Aji-Chili
 Tabasco and bird pepper¦Piment tabasco et oiseau¦Tabasco- und Vogelchili
-Cime di rapa¦Cima di rapa¦Cima di Rapa
+Broccoli rabe¦Cima di rapa¦Cima di Rapa
 Mibuna¦Mibuna¦Mibuna
 Mustard greens¦Moutarde brune¦Blattsenf
 Ethiopian kale¦Chou d'Éthiopie¦Äthiopischer Kohl
-Wild rocket¦Roquette sauvage¦Wilde Rauke
+Wild arugula¦Roquette sauvage¦Wilde Rauke
 Turkish rocket¦Roquette turque¦Türkische Rauke
 Land cress¦Barbarée¦Winterkresse
 Rat-tail radish¦Radis serpent¦Schlangenrettich
