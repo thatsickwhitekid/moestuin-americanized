@@ -65,7 +65,7 @@ const TEXTS = {
     safe_title: "Eating safely",
     safe: "Use seed sold for sprouting or microgreens, because ordinary garden seed may be treated. Work with a clean tray and clean hands. Pregnant, older or with a weak immune system, or cooking for young children? Then only eat them well heated.",
     safe_sprouts: "Sprouts from a sprouting tray grow warm and moist, and bacteria like that too. So heat them briefly before eating.",
-    safe_never: "Never sprout tomato, pepper, aubergine or potato: those are poisonous.",
+    safe_never: "Never sprout tomato, pepper, eggplant or potato: those are poisonous.",
     fuzz: "White fuzz close to the seed is usually root hair. If it disappears when you mist it, it is not mould.",
   },
   fr: {

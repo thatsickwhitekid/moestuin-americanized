@@ -29,7 +29,7 @@ async def test_us_weather_messages(hass: HomeAssistant, entry) -> None:
     assert data.weather.data.today.precipitation == 25.4
     assert hass.states.get("binary_sensor.moestuin_night_frost").attributes["lowest_temperature"] == -2
     (weekend,) = build_messages(data, dt_util.now())
-    assert "28/68°F 1 in regen" in weekend
+    assert "28/68°F 1 in of rain" in weekend
     (urgent,) = build_messages(data, dt_util.now() - timedelta(days=1))
     assert "28.4°F" in urgent
     assert "°C" not in weekend + urgent

@@ -12,8 +12,8 @@ import subprocess
 import pytest
 
 from custom_components.moestuin import locations, microgreens, setup_wizard, texts, weekly
-from custom_components.moestuin.climate import COOL, MILD
-from custom_components.moestuin.const import CONF_LANGUAGE, LANGUAGES
+from custom_components.moestuin.climate import AUTO, COOL, MILD, ZONES
+from custom_components.moestuin.const import CONF_LANGUAGE, LANGUAGES, UI_LANGUAGES
 from custom_components.moestuin.crops import CropDatabase
 from custom_components.moestuin.guide import guide_list, guide_plant
 from custom_components.moestuin.i18n import LANGUAGE_NAMES, Translations
@@ -40,13 +40,21 @@ def placeholders(value: str) -> set[str]:
     return {name for _, name, _, _ in string.Formatter().parse(value) if name}
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", UI_LANGUAGES)
 def test_translation_files(language: str) -> None:
     """Every language has the same texts for the setup screens, entities and actions."""
     english = leaves(json.loads((COMPONENT / "translations" / "en.json").read_text(encoding="utf-8")))
     other = leaves(json.loads((COMPONENT / "translations" / f"{language}.json").read_text(encoding="utf-8")))
     assert other.keys() == english.keys()
     assert all(placeholders(other[key]) == placeholders(value) for key, value in english.items())
+    selectors = json.loads((COMPONENT / "translations" / f"{language}.json").read_text())["selector"]
+    assert set(selectors["language"]["options"]) == set(UI_LANGUAGES)
+    assert set(selectors["climate"]["options"]) == {AUTO, *ZONES}
+    assert not (COMPONENT / "translations" / "nl.json").exists()
+    if language == "en":
+        canonical = {crop.id: crop.name(language) for crop in CropDatabase.load().all_crops}
+        canonical.update({item.id: item.name[language] for item in MicrogreenDatabase.load().items if item.id not in canonical})
+        assert all(name == canonical[crop_id] for crop_id, name in selectors["crop"]["options"].items() if crop_id in canonical)
 
 
 @pytest.mark.parametrize("module", [texts, weekly, locations, microgreens])
@@ -195,15 +203,20 @@ def test_card_texts() -> None:
         ["node", "-e", script, json.dumps(tables), str(COMPONENT / "frontend")], capture_output=True, text=True, check=True
     )
     for table, by_language in json.loads(result.stdout).items():
-        assert set(by_language) == set(LANGUAGES), table
+        assert set(by_language) == set(UI_LANGUAGES), table
         for language, found in by_language.items():
             assert found == by_language["en"], (table, language)
+            if table.startswith("moestuin-guide"):
+                assert {key.split(".")[2] for key in found if key.startswith(".regions.")} == set(ZONES)
+            if table == "moestuin-card.js I18N":
+                assert {key.removeprefix(".climate.").split(":")[0] for key in found if key.startswith(".climate.")} >= set(ZONES)
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", UI_LANGUAGES)
 def test_schedules_are_up_to_date(language: str) -> None:
     """The tables in docs follow the calendars. After a change: python3 tools/gen_schedules.py."""
     spec = importlib.util.spec_from_file_location("gen_schedules", ROOT / "tools" / "gen_schedules.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert (ROOT / "docs" / "planting-schedules" / f"{language}.md").read_text(encoding="utf-8") == module.build(language)
+    assert not (ROOT / "docs" / "planting-schedules" / "nl.md").exists()

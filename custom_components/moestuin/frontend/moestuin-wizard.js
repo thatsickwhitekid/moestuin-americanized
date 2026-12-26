@@ -24,7 +24,7 @@ import { displayUnits, usesUSUnits } from "./moestuin-units.js";
 
 const TEXTS = {
   en: {
-    title: "Welcome to Moestuin!",
+    title: "Welcome to Home Garden!",
     intro: "Answer a few questions and your vegetable garden is ready.",
     later: "I'd rather start myself",
     back: "Back",
@@ -53,7 +53,7 @@ const TEXTS = {
       sun: { full_sun: ["Full sun", "6 hours a day or more"], partial_shade: ["Partial shade", "3 to 6 hours a day"], shade: ["Shade", "less than 3 hours a day"] },
       experience: { beginner: ["No, I'm just starting", "we choose easy crops"], experienced: ["Yes, I have experience", "something harder is fine too"] },
       foods: {
-        salad: "Salads", fruiting: "Tomatoes, courgettes and more", roots: "Roots and potatoes", legumes: "Beans and peas",
+        salad: "Salads", fruiting: "Tomatoes, zucchini and more", roots: "Roots and potatoes", legumes: "Beans and peas",
         cabbages: "Cabbages", leafy: "Leafy greens", onions: "Onions, leeks and garlic", herbs: "Herbs", fruit: "Fruit",
       },
     },

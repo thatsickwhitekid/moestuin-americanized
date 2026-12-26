@@ -10,7 +10,10 @@
         "data": {
           "language": "Sprache",
           "location": "Standort des Gartens",
-          "climate": "Klima",
+          "climate": "US-Anbauregion",
+          "usda_zone": "USDA-Winterhärtezone",
+          "last_spring_frost": "Letzter Frühlingsfrost",
+          "first_fall_frost": "Erster Herbstfrost",
           "weather_entity": "Wetterquelle",
           "ai_task_entity": "KI für Pflanzendaten",
           "notify_service": "Benachrichtigungen senden an",
@@ -27,7 +30,10 @@
         "data_description": {
           "language": "Sprache für Pflanzennamen, Tipps und Benachrichtigungen.",
           "location": "Standardmäßig dein Zuhause in Home Assistant.",
-          "climate": "Bestimmt, wann du säen, pflanzen und ernten kannst. Automatisch richtet sich nach Standort und Höhe deines Gartens.",
+          "climate": "Automatisch wird der Gartenstandort verwendet, sofern er abgedeckt ist. Sonst gilt die Referenz für den Mittleren Westen / Nordosten im Landesinneren.",
+          "usda_zone": "Optional: 1a–13b. Nur für die Winterhärte, nicht für Pflanztermine.",
+          "last_spring_frost": "Optional, im Format MM-TT. Gilt nur für Regionen mit frostbasiertem Kalender.",
+          "first_fall_frost": "Optional, im Format MM-TT. Gilt nur für Regionen mit frostbasiertem Kalender.",
           "weather_entity": "Das Wetter an deinem Standort, zum Beispiel von Met.no.",
           "ai_task_entity": "Ergänzt Daten für Pflanzen, die nicht in der eingebauten Liste stehen. Leer lassen, um die Standard-KI von Home Assistant zu verwenden.",
           "notify_service": "Zum Beispiel die Home-Assistant-App auf deinem Handy. Leer lassen, um Benachrichtigungen auszuschalten.",
@@ -37,6 +43,9 @@
           "notify_time": "Gilt auch für die Wochenendübersicht am Samstag. Wähle eine Uhrzeit am Morgen."
         }
       }
+    },
+    "error": {
+      "invalid_frost_dates": "Gültige Daten im Format MM-TT eingeben. Der letzte Frühlingsfrost muss vor dem ersten Herbstfrost liegen, auch bei regionalen Standardwerten."
     }
   },
   "options": {
@@ -45,7 +54,10 @@
         "title": "Garteneinstellungen",
         "data": {
           "language": "Sprache",
-          "climate": "Klima",
+          "climate": "US-Anbauregion",
+          "usda_zone": "USDA-Winterhärtezone",
+          "last_spring_frost": "Letzter Frühlingsfrost",
+          "first_fall_frost": "Erster Herbstfrost",
           "weather_entity": "Wetterquelle",
           "ai_task_entity": "KI für Pflanzendaten",
           "notify_service": "Benachrichtigungen senden an",
@@ -62,7 +74,10 @@
         },
         "data_description": {
           "language": "Sprache für Pflanzennamen, Tipps und Benachrichtigungen.",
-          "climate": "Bestimmt, wann du säen, pflanzen und ernten kannst. Automatisch richtet sich nach Standort und Höhe deines Gartens.",
+          "climate": "Automatisch wird der Gartenstandort verwendet, sofern er abgedeckt ist. Sonst gilt die Referenz für den Mittleren Westen / Nordosten im Landesinneren.",
+          "usda_zone": "Optional: 1a–13b. Nur für die Winterhärte, nicht für Pflanztermine.",
+          "last_spring_frost": "Optional, im Format MM-TT. Gilt nur für Regionen mit frostbasiertem Kalender.",
+          "first_fall_frost": "Optional, im Format MM-TT. Gilt nur für Regionen mit frostbasiertem Kalender.",
           "weather_entity": "Das Wetter an deinem Standort, zum Beispiel von Met.no.",
           "ai_task_entity": "Ergänzt Daten für Pflanzen, die nicht in der eingebauten Liste stehen. Leer lassen, um die Standard-KI von Home Assistant zu verwenden.",
           "notify_service": "Zum Beispiel die Home-Assistant-App auf deinem Handy. Leer lassen, um Benachrichtigungen auszuschalten.",
@@ -73,12 +88,14 @@
           "notify_time": "Gilt auch für die Wochenendübersicht am Samstag. Wähle eine Uhrzeit am Morgen."
         }
       }
+    },
+    "error": {
+      "invalid_frost_dates": "Gültige Daten im Format MM-TT eingeben. Der letzte Frühlingsfrost muss vor dem ersten Herbstfrost liegen, auch bei regionalen Standardwerten."
     }
   },
   "selector": {
     "language": {
       "options": {
-        "nl": "Nederlands",
         "en": "English",
         "fr": "Français",
         "de": "Deutsch"
@@ -87,13 +104,16 @@
     "climate": {
       "options": {
         "auto": "Automatisch, nach deinem Standort",
-        "temperate": "Westeuropa, Seeklima (Westdeutschland, Niederlande, Belgien, England, Irland, größter Teil Frankreichs; Nordwestküste der USA)",
-        "continental": "Mitteleuropa, kontinental (Ost- und Süddeutschland, Polen, Österreich; Nordosten und Mittlerer Westen der USA, Süden von Ontario und Quebec)",
-        "cool": "Nordeuropa, kühl (Schottland, Dänemark, Süden von Norwegen und Schweden, Höhenlagen; Ostküste Kanadas)",
-        "nordic": "Hoher Norden, kurzer Sommer (Norden Skandinaviens, Finnland, Island; kanadische Prärie, Alaska)",
-        "mild": "Südeuropa, mild (Südfrankreich, Italien, spanische Küste; Binnenland im Südosten der USA, Mitte Kaliforniens)",
-        "warm": "Tiefer Süden, fast kein Frost (Andalusien, Algarve, Sizilien, Kreta; Golfküste, größter Teil Floridas, Süden Kaliforniens)",
-        "tropical": "Ohne Frost, tropisch (Südflorida, Hawaii)"
+        "temperate": "Tiefland im Pazifischen Nordwesten",
+        "continental": "Mittlerer Westen / Nordosten im Landesinneren",
+        "cool": "Zwischengebirgsregion / Hochlagen",
+        "nordic": "Hoher Norden / sehr kurze Saison",
+        "mild": "Südosten im Landesinneren",
+        "warm": "Zentralflorida / milde Golfküste",
+        "tropical": "Tiefland in Südflorida",
+        "desert": "Tieflandwüste im Südwesten",
+        "pacific_south": "Südkalifornische Küste",
+        "hawaii": "Hawaii in niedrigen Lagen"
       }
     },
     "crop": {

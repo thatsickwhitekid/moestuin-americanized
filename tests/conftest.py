@@ -59,9 +59,18 @@ def no_wikipedia(aioclient_mock):
             "content_urls": {"desktop": {"page": "https://nl.wikipedia.org/wiki/Tomaat"}},
         },
     )
+    aioclient_mock.get(
+        "https://en.wikipedia.org/api/rest_v1/page/summary/Tomato",
+        json={
+            "thumbnail": {"source": "https://upload.wikimedia.org/tomaat.jpg"},
+            "content_urls": {"desktop": {"page": "https://en.wikipedia.org/wiki/Tomato"}},
+        },
+    )
     aioclient_mock.get("https://nl.wikipedia.org/api/rest_v1/page/summary/Sla", status=404)
     aioclient_mock.get("https://nl.wikipedia.org/api/rest_v1/page/summary/Arracacha", status=404)
     aioclient_mock.get("https://nl.wikipedia.org/api/rest_v1/page/summary/Arracacha_(plant)", status=404)
+    aioclient_mock.get("https://en.wikipedia.org/api/rest_v1/page/summary/Arracacha", status=404)
+    aioclient_mock.get("https://en.wikipedia.org/api/rest_v1/page/summary/Arracacha_(plant)", status=404)
     aioclient_mock.get("https://nl.wikipedia.org/api/rest_v1/page/summary/Courgette", status=404)
     aioclient_mock.get("https://en.wikipedia.org/api/rest_v1/page/summary/Zucchini", status=404)
     # English fallback for crops whose Dutch article has no photo.

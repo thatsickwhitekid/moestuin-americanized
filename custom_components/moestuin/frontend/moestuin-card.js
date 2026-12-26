@@ -177,8 +177,17 @@ const I18N = {
     not_setup: "Moestuin was not found. Install and set up the Moestuin integration.",
     no_weather: "No weather data. Choose a weather source in the Moestuin settings.",
     climate: {
-      temperate: "West Europe, maritime", continental: "Central Europe, continental", cool: "North Europe, cool", nordic: "Far north, short summer", mild: "South Europe, mild", warm: "Far south, almost no frost", tropical: "No frost, tropical",
-      auto: "from your location", chosen: "your choice",
+      temperate: "Pacific Northwest lowlands",
+      continental: "Midwest / interior Northeast",
+      cool: "Intermountain / high elevation",
+      nordic: "Far North / very short season",
+      mild: "Inland Southeast",
+      warm: "Central Florida / mild Gulf Coast",
+      tropical: "South Florida lowlands",
+      desert: "Southwest low desert",
+      pacific_south: "Coastal Southern California",
+      hawaii: "Hawaii low elevations",
+      auto: "from your location", chosen: "your choice", default: "regional reference",
     },
     all_crops: "All crops. Add plants to your garden to see only those.",
     now: "now",
@@ -354,8 +363,17 @@ const I18N = {
     not_setup: "Moestuin est introuvable. Installez et configurez l'intégration Moestuin.",
     no_weather: "Pas de données météo. Choisissez une source météo dans les réglages de Moestuin.",
     climate: {
-      temperate: "Europe de l'Ouest, océanique", continental: "Europe centrale, continental", cool: "Europe du Nord, frais", nordic: "Grand Nord, été court", mild: "Europe du Sud, doux", warm: "Extrême Sud, presque sans gel", tropical: "Sans gel, tropical",
-      auto: "d'après votre emplacement", chosen: "votre choix",
+      temperate: "Basses terres du Nord-Ouest Pacifique",
+      continental: "Midwest / intérieur du Nord-Est",
+      cool: "Région intermontagneuse / haute altitude",
+      nordic: "Grand Nord / saison très courte",
+      mild: "Sud-Est intérieur",
+      warm: "Floride centrale / côte douce du Golfe",
+      tropical: "Basses terres du sud de la Floride",
+      desert: "Déserts de basse altitude du Sud-Ouest",
+      pacific_south: "Côte sud de la Californie",
+      hawaii: "Hawaï à basse altitude",
+      auto: "d'après votre emplacement", chosen: "votre choix", default: "référence régionale",
     },
     all_crops: "Toutes les cultures. Ajoutez des plantes à votre potager pour ne voir que celles-ci.",
     now: "maintenant",
@@ -531,8 +549,17 @@ const I18N = {
     not_setup: "Moestuin wurde nicht gefunden. Installiere die Integration Moestuin und richte sie ein.",
     no_weather: "Keine Wetterdaten. Wähle in den Moestuin-Einstellungen eine Wetterquelle.",
     climate: {
-      temperate: "Westeuropa, Seeklima", continental: "Mitteleuropa, kontinental", cool: "Nordeuropa, kühl", nordic: "Hoher Norden, kurzer Sommer", mild: "Südeuropa, mild", warm: "Tiefer Süden, fast kein Frost", tropical: "Ohne Frost, tropisch",
-      auto: "nach deinem Standort", chosen: "selbst gewählt",
+      temperate: "Tiefland im Pazifischen Nordwesten",
+      continental: "Mittlerer Westen / Nordosten im Landesinneren",
+      cool: "Zwischengebirgsregion / Hochlagen",
+      nordic: "Hoher Norden / sehr kurze Saison",
+      mild: "Südosten im Landesinneren",
+      warm: "Zentralflorida / milde Golfküste",
+      tropical: "Tiefland in Südflorida",
+      desert: "Tieflandwüste im Südwesten",
+      pacific_south: "Südkalifornische Küste",
+      hawaii: "Hawaii in niedrigen Lagen",
+      auto: "nach deinem Standort", chosen: "selbst gewählt", default: "regionale Referenz",
     },
     all_crops: "Alle Kulturen. Füge Pflanzen zu deinem Garten hinzu, um nur diese zu sehen.",
     now: "jetzt",
@@ -2081,7 +2108,7 @@ class MoestuinCard extends HTMLElement {
       <div class="legend">
         ${ACTIONS.map((a) => `<span class="lg" style="--c:${ACTION_STYLE[a].color};--soft:${ACTION_STYLE[a].soft}"><i></i>${esc(t[a])}</span>`).join("")}
       </div>
-      ${t.climate[info.climate] ? `<div class="muted small hint"><ha-icon icon="mdi:map-marker-outline"></ha-icon> ${esc(t.climate[info.climate])}, ${esc(info.climate_auto ? t.climate.auto : t.climate.chosen)}</div>` : ""}
+      ${t.climate[info.climate] ? `<div class="muted small hint"><ha-icon icon="mdi:map-marker-outline"></ha-icon> ${esc(t.climate[info.climate])}, ${esc(info.climate_source === "default" ? t.climate.default : (info.climate_auto ? t.climate.auto : t.climate.chosen))}</div>` : ""}
       ${plants.length ? "" : `<div class="muted small hint">${esc(t.all_crops)}</div>`}
       <div class="table-wrap"><table class="cal">
         <thead><tr><th></th>${t.months

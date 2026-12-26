@@ -129,7 +129,7 @@ def test_microgreen_pictures_exist() -> None:
 @pytest.mark.parametrize(
     ("language", "names"),
     [
-        ("nl", ["Mijn tuin", "Kiemgroenten", "Encyclopedie"]),
+        ("nl", ["My garden", "Microgreens", "Plant guide"]),
         ("en-GB", ["My garden", "Microgreens", "Plant guide"]),
         ("fr", ["Mon potager", "Micropousses", "Encyclopédie"]),
         ("de", ["Mein Garten", "Microgreens", "Lexikon"]),

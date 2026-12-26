@@ -172,8 +172,8 @@ async def test_saved_local_climate_reloads_garden_sensors_and_calendar(hass: Hom
     plant = hass.states.get("sensor.moestuin_my_garden").attributes["plants"][0]
     assert plant["months"]["plant_out"] == [6]
     may, june = (month_events(entry.runtime_data, 2027, month) for month in (5, 6))
-    assert not any("Tomaat" in event.summary for event in may if event.uid.startswith("plant_out-"))
-    assert any("Tomaat" in event.summary for event in june if event.uid.startswith("plant_out-"))
+    assert not any("Tomato" in event.summary for event in may if event.uid.startswith("plant_out-"))
+    assert any("Tomato" in event.summary for event in june if event.uid.startswith("plant_out-"))
 
 
 async def test_florida_uses_regional_season_and_invalid_frost_values_are_safe(hass: HomeAssistant, entry):

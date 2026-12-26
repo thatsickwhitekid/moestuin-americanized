@@ -2,7 +2,7 @@
 
 Choose a **U.S. planting region** for estimates of when to start seeds, direct sow, transplant and harvest. Automatic selection estimates a region from Home Assistant's garden location; it uses nearby city profiles and, near the Home Assistant home location, its elevation. It checks whether the location falls within the simplified Census boundary and uses the Midwest/interior Northeast reference if automatic selection is unavailable. This fallback is a reference, not a diagnosis of the garden's climate. Coastal, high-elevation and border gardens in particular may need a manual region.
 
-**USDA plant hardiness is separate.** Enter an optional half-zone `1a`–`13b` from the [USDA Plant Hardiness Zone Map](https://planthardiness.ars.usda.gov/). The map reflects the 30-year average annual extreme minimum winter temperature and helps with choosing perennial plants; it doesn't show when annual vegetables can be planted. Moestuin reports the supplied hardiness zone but doesn't infer frost dates from it or claim cultivar winter survival.
+**USDA plant hardiness is separate.** Enter an optional half-zone `1a`–`13b` from the [USDA Plant Hardiness Zone Map](https://planthardiness.ars.usda.gov/). The map reflects the 30-year average annual extreme minimum winter temperature and helps with choosing perennial plants; it doesn't show when annual vegetables can be planted. Home Garden reports the supplied hardiness zone but doesn't infer frost dates from it or claim cultivar winter survival.
 
 ## Freeze-based regions
 
@@ -34,4 +34,4 @@ Heat, wet/dry season, elevation and crop choice can matter more than frost in th
 
 Some windows cover only part of the month. Consult the source for exact windows, a local guide for subregional differences, seed packets for cultivar-specific timing, and the forecast and soil temperature before planting. Harvest windows are indicative; a blank action means that there isn't a supported schedule for it, not that the plant is impossible to grow. The dictionary remains available for crops without planting dates. Greenhouse and cold-frame guidance remains a separate approximation.
 
-Automatic location masking uses the public U.S. Census Bureau [2024 state cartographic boundary file, 1:20 million](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html), packaged for offline use. The mask is deliberately approximate and may omit small islands; no coordinates are sent to an external service. The old planting tables for other regions are historical references and no longer used by the integration.
+Automatic location masking uses the public U.S. Census Bureau [2024 state cartographic boundary file, 1:20 million](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html), packaged for offline use. The mask is deliberately approximate and may omit small islands; region selection does not send coordinates to an external service.

@@ -22,10 +22,21 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
     TimeSelector,
 )
 
-from .climate import AUTO, CONF_CLIMATE, ZONES
+from .climate import (
+    AUTO,
+    CONF_CLIMATE,
+    CONF_FIRST_FALL_FROST,
+    CONF_LAST_SPRING_FROST,
+    CONF_USDA_ZONE,
+    USDA_ZONES,
+    ZONES,
+    planting_region,
+    valid_frost_dates,
+)
 from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_LANGUAGE,
@@ -84,6 +95,36 @@ def _optional(key: str, current: dict[str, Any]) -> vol.Optional:
     return vol.Optional(key)
 
 
+PLANTING_OVERRIDES = (CONF_USDA_ZONE, CONF_LAST_SPRING_FROST, CONF_FIRST_FALL_FROST)
+
+
+def _planting_schema(current: dict[str, Any]) -> dict[Any, Any]:
+    """Fields shared by initial setup and options."""
+    return {
+        vol.Required(CONF_CLIMATE, default=current.get(CONF_CLIMATE, AUTO)): _climate_selector(),
+        _optional(CONF_USDA_ZONE, current): SelectSelector(
+            SelectSelectorConfig(options=list(USDA_ZONES), mode=SelectSelectorMode.DROPDOWN)
+        ),
+        _optional(CONF_LAST_SPRING_FROST, current): TextSelector(),
+        _optional(CONF_FIRST_FALL_FROST, current): TextSelector(),
+    }
+
+
+async def _planting_errors(
+    hass: HomeAssistant, user_input: dict[str, Any], location: dict[str, Any]
+) -> dict[str, str]:
+    """Validate frost overrides against the same region the runtime will use."""
+    spring = user_input.get(CONF_LAST_SPRING_FROST)
+    fall = user_input.get(CONF_FIRST_FALL_FROST)
+    if not (spring or fall):
+        return {}
+    region, _ = await hass.async_add_executor_job(
+        planting_region, hass, user_input.get(CONF_CLIMATE),
+        location.get(CONF_LATITUDE), location.get(CONF_LONGITUDE),
+    )
+    return {} if valid_frost_dates(spring, fall, region) else {"base": "invalid_frost_dates"}
+
+
 def _settings_schema(hass: HomeAssistant, current: dict[str, Any]) -> dict[Any, Any]:
     """Fields shared by setup and options: weather, AI and notifications."""
     weather = current.get(CONF_WEATHER_ENTITY) or next(
@@ -139,12 +180,17 @@ class MoestuinConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Ask for the language, the garden location, weather and notifications."""
-        if user_input is not None:
-            location = user_input.pop(CONF_LOCATION)
+        current = user_input or {}
+        location = current.get(CONF_LOCATION, {
+            CONF_LATITUDE: self.hass.config.latitude,
+            CONF_LONGITUDE: self.hass.config.longitude,
+        })
+        errors = await _planting_errors(self.hass, current, location) if user_input is not None else {}
+        if user_input is not None and not errors:
             return self.async_create_entry(
                 title="Home Garden",
                 data={
-                    **user_input,
+                    **{key: value for key, value in current.items() if key != CONF_LOCATION},
                     CONF_LATITUDE: location[CONF_LATITUDE],
                     CONF_LONGITUDE: location[CONF_LONGITUDE],
                 },
@@ -154,19 +200,13 @@ class MoestuinConfigFlow(ConfigFlow, domain=DOMAIN):
         default_language = ui_language(ha_language)
         schema = vol.Schema(
             {
-                vol.Required(CONF_LANGUAGE, default=default_language): _language_selector(),
-                vol.Required(
-                    CONF_LOCATION,
-                    default={
-                        CONF_LATITUDE: self.hass.config.latitude,
-                        CONF_LONGITUDE: self.hass.config.longitude,
-                    },
-                ): LocationSelector(),
-                vol.Required(CONF_CLIMATE, default=AUTO): _climate_selector(),
-                **_settings_schema(self.hass, {}),
+                vol.Required(CONF_LANGUAGE, default=current.get(CONF_LANGUAGE, default_language)): _language_selector(),
+                vol.Required(CONF_LOCATION, default=location): LocationSelector(),
+                **_planting_schema(current),
+                **_settings_schema(self.hass, current),
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
 
 class MoestuinOptionsFlow(OptionsFlowWithReload):
@@ -176,16 +216,22 @@ class MoestuinOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show the settings."""
-        if user_input is not None:
-            return self.async_create_entry(data=user_input)
         current = {**self.config_entry.data, **self.config_entry.options}
+        errors = {}
+        if user_input is not None:
+            errors = await _planting_errors(self.hass, user_input, current)
+            # An explicit null masks a value originally saved in entry.data.
+            updated = {**dict.fromkeys(PLANTING_OVERRIDES), **user_input}
+            if not errors:
+                return self.async_create_entry(data=updated)
+            current.update(updated)
         schema = vol.Schema(
             {
                 vol.Required(
                     CONF_LANGUAGE, default=ui_language(current.get(CONF_LANGUAGE))
                 ): _language_selector(),
-                vol.Required(CONF_CLIMATE, default=current.get(CONF_CLIMATE, AUTO)): _climate_selector(),
+                **_planting_schema(current),
                 **_settings_schema(self.hass, current),
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)

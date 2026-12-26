@@ -10,7 +10,10 @@
         "data": {
           "language": "Langue",
           "location": "Emplacement du potager",
-          "climate": "Climat",
+          "climate": "Région de culture aux États-Unis",
+          "usda_zone": "Zone de rusticité USDA",
+          "last_spring_frost": "Dernière gelée de printemps",
+          "first_fall_frost": "Première gelée d’automne",
           "weather_entity": "Source météo",
           "ai_task_entity": "IA pour les données des plantes",
           "notify_service": "Envoyer les notifications à",
@@ -27,7 +30,10 @@
         "data_description": {
           "language": "Langue des noms de plantes, des conseils et des notifications.",
           "location": "Par défaut, l'emplacement de votre domicile dans Home Assistant.",
-          "climate": "Détermine quand vous pouvez semer, planter et récolter. Le mode automatique tient compte de l'emplacement et de l'altitude de votre potager.",
+          "climate": "La sélection automatique utilise la position du jardin si elle est couverte ; sinon elle utilise la référence du Midwest / intérieur du Nord-Est.",
+          "usda_zone": "Facultatif : 1a–13b. Indique la rusticité hivernale, pas les dates de plantation.",
+          "last_spring_frost": "Facultatif, au format MM-JJ. Utilisé uniquement dans les régions où le calendrier dépend du gel.",
+          "first_fall_frost": "Facultatif, au format MM-JJ. Utilisé uniquement dans les régions où le calendrier dépend du gel.",
           "weather_entity": "La météo chez vous, par exemple de Met.no.",
           "ai_task_entity": "Complète les données des plantes qui ne sont pas dans la liste intégrée. Laissez vide pour utiliser l'IA par défaut de Home Assistant.",
           "notify_service": "Par exemple l'application Home Assistant de votre téléphone. Laissez vide pour désactiver les notifications.",
@@ -37,6 +43,9 @@
           "notify_time": "Sert aussi pour l'aperçu du week-end le samedi. Choisissez une heure le matin."
         }
       }
+    },
+    "error": {
+      "invalid_frost_dates": "Saisissez des dates MM-JJ valides. La dernière gelée de printemps doit précéder la première gelée d’automne, valeurs régionales par défaut comprises."
     }
   },
   "options": {
@@ -45,7 +54,10 @@
         "title": "Réglages du potager",
         "data": {
           "language": "Langue",
-          "climate": "Climat",
+          "climate": "Région de culture aux États-Unis",
+          "usda_zone": "Zone de rusticité USDA",
+          "last_spring_frost": "Dernière gelée de printemps",
+          "first_fall_frost": "Première gelée d’automne",
           "weather_entity": "Source météo",
           "ai_task_entity": "IA pour les données des plantes",
           "notify_service": "Envoyer les notifications à",
@@ -62,7 +74,10 @@
         },
         "data_description": {
           "language": "Langue des noms de plantes, des conseils et des notifications.",
-          "climate": "Détermine quand vous pouvez semer, planter et récolter. Le mode automatique tient compte de l'emplacement et de l'altitude de votre potager.",
+          "climate": "La sélection automatique utilise la position du jardin si elle est couverte ; sinon elle utilise la référence du Midwest / intérieur du Nord-Est.",
+          "usda_zone": "Facultatif : 1a–13b. Indique la rusticité hivernale, pas les dates de plantation.",
+          "last_spring_frost": "Facultatif, au format MM-JJ. Utilisé uniquement dans les régions où le calendrier dépend du gel.",
+          "first_fall_frost": "Facultatif, au format MM-JJ. Utilisé uniquement dans les régions où le calendrier dépend du gel.",
           "weather_entity": "La météo chez vous, par exemple de Met.no.",
           "ai_task_entity": "Complète les données des plantes qui ne sont pas dans la liste intégrée. Laissez vide pour utiliser l'IA par défaut de Home Assistant.",
           "notify_service": "Par exemple l'application Home Assistant de votre téléphone. Laissez vide pour désactiver les notifications.",
@@ -73,12 +88,14 @@
           "notify_time": "Sert aussi pour l'aperçu du week-end le samedi. Choisissez une heure le matin."
         }
       }
+    },
+    "error": {
+      "invalid_frost_dates": "Saisissez des dates MM-JJ valides. La dernière gelée de printemps doit précéder la première gelée d’automne, valeurs régionales par défaut comprises."
     }
   },
   "selector": {
     "language": {
       "options": {
-        "nl": "Nederlands",
         "en": "English",
         "fr": "Français",
         "de": "Deutsch"
@@ -87,13 +104,16 @@
     "climate": {
       "options": {
         "auto": "Automatique, d'après votre emplacement",
-        "temperate": "Europe de l'Ouest, océanique (plus grande partie de la France, Belgique, Pays-Bas, Angleterre, Irlande ; côte nord-ouest des États-Unis)",
-        "continental": "Europe centrale, continental (est et sud de l'Allemagne, Pologne, Autriche ; nord-est et Midwest des États-Unis, sud de l'Ontario et du Québec)",
-        "cool": "Europe du Nord, frais (Écosse, Danemark, sud de la Norvège et de la Suède, zones d'altitude ; côte est du Canada)",
-        "nordic": "Grand Nord, été court (nord de la Scandinavie, Finlande, Islande ; Prairies canadiennes, Alaska)",
-        "mild": "Europe du Sud, doux (sud de la France, Italie, côte espagnole ; intérieur du sud-est des États-Unis, centre de la Californie)",
-        "warm": "Extrême Sud, presque sans gel (Andalousie, Algarve, Sicile, Crète ; côte du Golfe, majeure partie de la Floride, sud de la Californie)",
-        "tropical": "Sans gel, tropical (sud de la Floride, Hawaï)"
+        "temperate": "Basses terres du Nord-Ouest Pacifique",
+        "continental": "Midwest / intérieur du Nord-Est",
+        "cool": "Région intermontagneuse / haute altitude",
+        "nordic": "Grand Nord / saison très courte",
+        "mild": "Sud-Est intérieur",
+        "warm": "Floride centrale / côte douce du Golfe",
+        "tropical": "Basses terres du sud de la Floride",
+        "desert": "Déserts de basse altitude du Sud-Ouest",
+        "pacific_south": "Côte sud de la Californie",
+        "hawaii": "Hawaï à basse altitude"
       }
     },
     "crop": {

@@ -15,14 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from custom_components.moestuin.climate import ZONES  # noqa: E402
-from custom_components.moestuin.const import ACTIONS, LANGUAGES  # noqa: E402
+from custom_components.moestuin.const import ACTIONS, UI_LANGUAGES  # noqa: E402
 from custom_components.moestuin.crops import CropDatabase  # noqa: E402
 from custom_components.moestuin.texts import month_ranges, text  # noqa: E402
 
 FOLDER = ROOT / "docs" / "planting-schedules"
 TITLES = {
-    "nl": ("Zaai-, plant- en oogstschema per streek", "Gewas",
-           "Richttijden in hele maanden. Kijk altijd naar het weer en de laatste vorst in je eigen tuin."),
     "en": ("Sowing, planting and harvest schedule per region", "Crop",
            "A guide in whole months. Always check the weather and the last frost in your own garden."),
     "fr": ("Calendrier de semis, de plantation et de récolte par région", "Plante",
@@ -48,7 +46,7 @@ def build(language: str) -> str:
         lines.append("|---" * (len(ACTIONS) + 1) + "|")
         for crop, calendar in rows:
             months = calendar[zone]
-            if not (months["sow_outdoors"] or months["plant_out"]):
+            if not any(months[action] for action in ACTIONS):
                 continue
             cells = [month_ranges(months[action], language) if months[action] else "" for action in ACTIONS]
             lines.append(f"| {crop.name(language)} | " + " | ".join(cells) + " |")
@@ -58,7 +56,7 @@ def build(language: str) -> str:
 def main() -> None:
     """Write one file per language."""
     FOLDER.mkdir(parents=True, exist_ok=True)
-    for language in LANGUAGES:
+    for language in UI_LANGUAGES:
         (FOLDER / f"{language}.md").write_text(build(language), encoding="utf-8")
 
 

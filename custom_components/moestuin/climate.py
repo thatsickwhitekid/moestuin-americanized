@@ -191,19 +191,20 @@ def detect_zone(hass: HomeAssistant, latitude: float | None, longitude: float | 
     return zone_for(latitude, longitude, home.elevation if near else None)
 
 
+def planting_region(hass: HomeAssistant, chosen: object, latitude: float | None, longitude: float | None) -> tuple[str, str]:
+    """Resolve a U.S. region and indicate how it was selected."""
+    if isinstance(chosen, str) and chosen in ZONES:
+        return chosen, "manual"
+    auto = detect_zone(hass, latitude, longitude)
+    return (auto, "location") if auto else (DEFAULT_REGION, "default")
+
+
 def garden_climate(hass: HomeAssistant, entry: ConfigEntry) -> PlantingClimate:
     """Resolve the garden's saved U.S. planting region and optional local inputs."""
     def option(key: str) -> object:
         return entry.options.get(key, entry.data.get(key))
 
-    chosen = option(CONF_CLIMATE)
-    if isinstance(chosen, str) and chosen in ZONES:
-        region, source = chosen, "manual"
-    else:
-        latitude = entry.options.get(CONF_LATITUDE, entry.data.get(CONF_LATITUDE))
-        longitude = entry.options.get(CONF_LONGITUDE, entry.data.get(CONF_LONGITUDE))
-        auto = detect_zone(hass, latitude, longitude)
-        region, source = (auto, "location") if auto else (DEFAULT_REGION, "default")
+    region, source = planting_region(hass, option(CONF_CLIMATE), option(CONF_LATITUDE), option(CONF_LONGITUDE))
     usda = option(CONF_USDA_ZONE)
     spring, fall = option(CONF_LAST_SPRING_FROST), option(CONF_FIRST_FALL_FROST)
     if not valid_frost_dates(spring, fall, region):
