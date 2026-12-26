@@ -10,7 +10,7 @@ const LOG_ACTIONS = ["sow_indoors", "sow_outdoors", "plant_out", "set_out", "fer
 
 const I18N = {
   nl: {
-    title: "Moestuin",
+    title: "Home Garden",
     tabs: { today: "Vandaag", month: "Deze maand", garden: "Mijn moestuin", agenda: "Plantagenda", plan: "Plattegrond", yearplan: "Jaarplan", seeds: "Zaden", health: "Gezondheid", calendar: "Kalender", guide: "Encyclopedie", microgreens: "Kiemgroenten" },
     log: { sow_indoors: "Binnen gezaaid", sow_outdoors: "Buiten gezaaid", plant_out: "Uitgeplant", set_out: "Gepoot", fertilize: "Bemest", water: "Water gegeven", problem: "Probleem gezien", photo: "Foto toegevoegd", harvest: "Geoogst" },
     add_photo: "Foto",
@@ -188,7 +188,7 @@ const I18N = {
     buy: "Zaden kopen",
   },
   en: {
-    title: "Vegetable garden",
+    title: "Home Garden",
     tabs: { today: "Today", month: "This month", garden: "My garden", agenda: "Planting diary", plan: "Garden plan", yearplan: "Year plan", seeds: "Seeds", health: "Plant health", calendar: "Calendar", guide: "Plant guide", microgreens: "Microgreens" },
     log: { sow_indoors: "Sown indoors", sow_outdoors: "Sown outdoors", plant_out: "Planted out", set_out: "Set out", fertilize: "Fed", water: "Watered", problem: "Problem spotted", photo: "Photo added", harvest: "Harvested" },
     add_photo: "Photo",
@@ -2788,7 +2788,7 @@ if (!customElements.get("moestuin-card")) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "moestuin-card",
-    name: "Moestuin",
+    name: "Home Garden",
     description: "Sowing calendar, weather, your garden and tips in natural colours.",
     preview: true,
     documentationURL: "https://github.com/dominiquedecaluwe2328/moestuin-ha",

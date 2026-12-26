@@ -142,7 +142,7 @@ class MoestuinConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             location = user_input.pop(CONF_LOCATION)
             return self.async_create_entry(
-                title="Moestuin",
+                title="Home Garden",
                 data={
                     **user_input,
                     CONF_LATITUDE: location[CONF_LATITUDE],

@@ -1,6 +1,6 @@
 {
   "domain": "moestuin",
-  "name": "Moestuin",
+  "name": "Home Garden",
   "after_dependencies": [
     "conversation",
     "llm"

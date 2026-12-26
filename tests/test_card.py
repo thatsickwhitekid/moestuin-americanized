@@ -62,7 +62,7 @@ async def test_sidebar_app(hass: HomeAssistant, entry) -> None:
     from homeassistant.components.frontend import DATA_PANELS
 
     panel = hass.data[DATA_PANELS]["moestuin"]
-    assert panel.sidebar_title == "Moestuin"
+    assert panel.sidebar_title == "Home Garden"
     assert panel.sidebar_icon == "mdi:sprout"
     assert panel.config["_panel_custom"]["name"] == "moestuin-panel"
 

@@ -423,7 +423,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MoestuinConfigEntry) -> 
         hass, entry.runtime_data.async_fill_missing_photos(hass), "moestuin_fill_photos"
     )
     if entry.runtime_data.option(CONF_SIDEBAR, True):
-        await async_register_app_panel(hass, "Moestuin")
+        await async_register_app_panel(hass, "Home Garden")
     return True
 
 
