@@ -60,7 +60,7 @@ from .const import (
     ATTR_PLANT,
     ATTR_PLANTED_ON,
     CONF_SIDEBAR,
-    DEFAULT_LANGUAGE,
+    ui_language,
     DOMAIN,
     LOG_ACTIONS,
     SERVICE_ADD_PLANT,
@@ -386,7 +386,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: MoestuinConfigEntry) -> bool:
     """Set up Moestuin from a config entry."""
-    language = entry.options.get(CONF_LANGUAGE, entry.data.get(CONF_LANGUAGE, DEFAULT_LANGUAGE))
+    language = ui_language(entry.options.get(CONF_LANGUAGE, entry.data.get(CONF_LANGUAGE)))
     crops = await hass.async_add_executor_job(
         partial(CropDatabase.load, zone=garden_zone(hass, entry), language=language)
     )

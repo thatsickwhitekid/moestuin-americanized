@@ -18,7 +18,7 @@ from .const import (
     CONF_SHARE_PLANTS,
     CONF_LANGUAGE,
     CONF_SHOP_LINKS,
-    DEFAULT_LANGUAGE,
+    ui_language,
     DOMAIN,
     LOG_WATER,
 )
@@ -56,7 +56,7 @@ class MoestuinData:
     @property
     def language(self) -> str:
         """Return the configured language."""
-        return str(self.option(CONF_LANGUAGE, DEFAULT_LANGUAGE))
+        return ui_language(self.option(CONF_LANGUAGE))
 
     def shop_url(self, crop_name: str) -> str | None:
         """Return a 'buy seeds' link, unless the user turned shop links off."""

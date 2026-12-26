@@ -98,9 +98,8 @@ class MoestuinPanel extends HTMLElement {
 
   _build(wide) {
     const title = this._panel?.title || "Home Garden";
-    const lang = (this._hass.locale?.language || this._hass.language || "nl").slice(0, 2);
+    const lang = (this._hass.locale?.language || this._hass.language || "en").slice(0, 2);
     const names = {
-      nl: { garden: "Mijn tuin", microgreens: "Kiemgroenten", guide: "Encyclopedie" },
       en: { garden: "My garden", microgreens: "Microgreens", guide: "Plant guide" },
       fr: { garden: "Mon potager", microgreens: "Micropousses", guide: "Encyclopédie" },
       de: { garden: "Mein Garten", microgreens: "Microgreens", guide: "Lexikon" },

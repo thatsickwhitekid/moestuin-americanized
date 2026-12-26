@@ -26,7 +26,15 @@ CONF_NOTIFY_FERTILIZE: Final = "notify_fertilize"
 CONF_NOTIFY_MICROGREENS: Final = "notify_microgreens"
 
 LANGUAGES: Final = ["nl", "en", "fr", "de"]
-DEFAULT_LANGUAGE: Final = "nl"
+DEFAULT_LANGUAGE: Final = "en"
+# Keep legacy localized catalog keys intact for imports and name matching.
+UI_LANGUAGES: Final = ["en", "fr", "de"]
+
+
+def ui_language(value: object) -> str:
+    """Fall back to English for a previous Dutch locale or an unsupported locale."""
+    lang = str(value).split("-")[0].lower()
+    return lang if lang in UI_LANGUAGES else DEFAULT_LANGUAGE
 DEFAULT_NOTIFY_TIME: Final = "08:00:00"
 
 WEATHER_UPDATE_INTERVAL: Final = timedelta(minutes=30)

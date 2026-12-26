@@ -43,10 +43,10 @@ from .const import (
     CONF_SIDEBAR,
     CONF_WEATHER_ENTITY,
     SHARE_URL,
-    DEFAULT_LANGUAGE,
+    UI_LANGUAGES,
+    ui_language,
     DEFAULT_NOTIFY_TIME,
     DOMAIN,
-    LANGUAGES,
 )
 
 SKIP_NOTIFY = {"send_message", "notify"}
@@ -64,7 +64,7 @@ def _notify_services(hass: HomeAssistant) -> list[str]:
 def _language_selector() -> SelectSelector:
     return SelectSelector(
         SelectSelectorConfig(
-            options=LANGUAGES, translation_key=CONF_LANGUAGE, mode=SelectSelectorMode.LIST
+            options=UI_LANGUAGES, translation_key=CONF_LANGUAGE, mode=SelectSelectorMode.LIST
         )
     )
 
@@ -151,7 +151,7 @@ class MoestuinConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         ha_language = (self.hass.config.language or "").split("-")[0]
-        default_language = ha_language if ha_language in LANGUAGES else DEFAULT_LANGUAGE
+        default_language = ui_language(ha_language)
         schema = vol.Schema(
             {
                 vol.Required(CONF_LANGUAGE, default=default_language): _language_selector(),
@@ -182,7 +182,7 @@ class MoestuinOptionsFlow(OptionsFlowWithReload):
         schema = vol.Schema(
             {
                 vol.Required(
-                    CONF_LANGUAGE, default=current.get(CONF_LANGUAGE, DEFAULT_LANGUAGE)
+                    CONF_LANGUAGE, default=ui_language(current.get(CONF_LANGUAGE))
                 ): _language_selector(),
                 vol.Required(CONF_CLIMATE, default=current.get(CONF_CLIMATE, AUTO)): _climate_selector(),
                 **_settings_schema(self.hass, current),

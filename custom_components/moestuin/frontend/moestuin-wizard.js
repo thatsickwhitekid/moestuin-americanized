@@ -21,74 +21,6 @@ const FOOD_ICONS = {
 };
 
 const TEXTS = {
-  nl: {
-    title: "Welkom bij Moestuin!",
-    intro: "Beantwoord een paar vragen en je moestuin staat klaar.",
-    later: "Liever zelf beginnen",
-    back: "Terug",
-    next: "Verder",
-    step: (n, total) => `Vraag ${n} van ${total}`,
-    questions: {
-      place: "Waar ga je tuinieren?",
-      size: { garden: "Hoe groot is je moestuin?", raised: "Hoeveel ruimte heb je voor bakken?", balcony: "Hoeveel potten passen er?" },
-      soil: "Wat voor grond heb je?",
-      sun: "Hoeveel zon krijgt de plek?",
-      experience: "Heb je al vaker een moestuin gehad?",
-      foods: "Wat eet je graag?",
-    },
-    foods_hint: "Kies er zoveel je wilt. Kies je niets, dan krijg je van alles wat.",
-    answers: {
-      place: { garden: ["Tuin", "in de volle grond"], raised: ["Verhoogde bakken", "met potgrond"], balcony: ["Balkon of terras", "in potten"] },
-      size: {
-        garden: { small: ["Klein", "2 bedden, tot 10 m²"], medium: ["Gemiddeld", "4 bedden, 10 tot 30 m²"], large: ["Groot", "6 bedden, meer dan 30 m²"] },
-        raised: { small: ["2 bakken", "een klein begin"], medium: ["4 bakken", "genoeg voor afwisseling"], large: ["6 bakken", "een flinke moestuin"] },
-        balcony: { small: ["4 potten", "een klein begin"], medium: ["8 potten", "een groen balkon"], large: ["12 potten", "zoveel mogelijk"] },
-      },
-      soil: {
-        sand: ["Zand", "los, water zakt snel weg"], clay: ["Klei", "zwaar en plakkerig"], loam: ["Leem", "kruimelig en vruchtbaar"],
-        peat: ["Veen", "donker en vochtig"], unknown: ["Weet ik niet", "geen probleem"],
-      },
-      sun: { full_sun: ["Volle zon", "6 uur of meer per dag"], partial_shade: ["Halfschaduw", "3 tot 6 uur per dag"], shade: ["Schaduw", "minder dan 3 uur per dag"] },
-      experience: { beginner: ["Nee, ik begin net", "we kiezen makkelijke gewassen"], experienced: ["Ja, ik heb ervaring", "er mag ook iets lastigers bij"] },
-      foods: {
-        salad: "Salades", fruiting: "Tomaat, courgette en meer", roots: "Wortels en aardappelen", legumes: "Bonen en erwten",
-        cabbages: "Kolen", leafy: "Bladgroenten", onions: "Uien, prei en knoflook", herbs: "Kruiden", fruit: "Fruit",
-      },
-    },
-    show: "Laat mijn moestuin zien",
-    busy: "Even kijken wat bij je past…",
-    proposal: "Dit past bij jou",
-    neighbours: "Goede buren staan bij elkaar.",
-    proposal_hint: "Tik op een gewas als je het niet wilt. Alles is later aan te passen.",
-    empty_bed: "Nog vrij",
-    first: "Je eerste klussen",
-    actions: { sow_indoors: "binnen zaaien", sow_outdoors: "buiten zaaien", plant_out: "uitplanten", set_out: "poten" },
-    now: "nu",
-    months: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"],
-    missing: {
-      pots: (food) => `${food}: groeit niet goed in potten.`,
-      shade: (food) => `${food}: heeft meer zon nodig dan deze plek krijgt.`,
-      space: (food) => `${food}: heeft meer ruimte nodig.`,
-      difficult: (food) => `${food}: is nog lastig als je net begint.`,
-      room: (food) => `${food}: hier was geen plek meer voor.`,
-    },
-    soil_tip: {
-      sand: "Zandgrond droogt snel uit. Werk in het voorjaar compost door de grond en geef bij droogte wat vaker water.",
-      clay: "Loop niet op natte klei en spit hem niet als hij plakt. Met elk jaar een laag compost wordt hij losser.",
-      loam: "Leem is fijne grond voor bijna alles. Een laagje compost per jaar is genoeg.",
-      peat: "Veen houdt veel water vast en is vaak zuur. Een beetje kalk in de winter helpt.",
-      unknown: "Knijp een handje vochtige grond samen. Valt het uit elkaar, dan is het zand. Blijft het een gladde bal, dan is het klei.",
-      raised: "Vul je bakken met een mengsel van potgrond en compost, en vul ze elk voorjaar bij.",
-      balcony: "Neem potten met gaten in de bodem en geef in de zomer elke dag water. Voor tomaten en aardappelen is een grote pot nodig.",
-    },
-    use: "Zet mijn moestuin klaar",
-    saving: "Moestuin klaarzetten…",
-    failed: "Dat lukte niet. Probeer het nog eens.",
-    done: "Je moestuin staat klaar!",
-    done_text: (plants, beds) => `${plants} ${plants === 1 ? "gewas" : "gewassen"} in ${beds}. Leg in de plantagenda vast wanneer je zaait of plant, dan houdt Moestuin de rest bij.`,
-    beds: { garden: (n) => `${n} bedden`, raised: (n) => `${n} bakken`, balcony: (n) => `${n} potten` },
-    open: "Naar mijn moestuin",
-  },
   en: {
     title: "Welcome to Moestuin!",
     intro: "Answer a few questions and your vegetable garden is ready.",
@@ -332,7 +264,7 @@ class MoestuinWizard extends HTMLElement {
   }
 
   get _lang() {
-    const lang = (this._language || this._hass?.locale?.language || this._hass?.language || "nl").slice(0, 2);
+    const lang = (this._language || this._hass?.locale?.language || this._hass?.language || "en").slice(0, 2);
     return TEXTS[lang] ? lang : "en";
   }
 
