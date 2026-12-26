@@ -3,6 +3,8 @@
  * Plain web component, no build step. Loaded automatically by the Moestuin integration.
  */
 
+import { displayUnits, metricHarvest, readLength, splitLength, usesUSUnits } from "./moestuin-units.js";
+
 const CARD_VERSION = "0.34.0";
 
 const ACTIONS = ["sow_indoors", "sow_outdoors", "plant_out", "harvest"];
@@ -41,7 +43,7 @@ const I18N = {
     germ: "germinates from",
     planned_for: "Planned for",
     week: "week",
-    water_amount_title: "Guideline: litres of water per m² per week, less when it rains",
+    water_amount_title: "Weekly guideline; use less when it rains",
     spacing_title: "Spacing in the row × between rows",
     tips_title: "Growing info",
     tip_labels: { about: "About this variety", thinning: "Sowing and thinning", water: "Watering", fertilizer: "Feeding", care: "Extra attention", taste: "Taste", cooking: "Cooking", dishes: "Dishes", flower: "Eating the flowers", caution: "Caution" },
@@ -52,8 +54,8 @@ const I18N = {
     plan_hint: "Drag a bed to move it. Tap a bed to see what grows in it.",
     plan_empty: "Draw your garden: create your first bed and drag it to the right spot.",
     bed_name: "Name",
-    bed_width: "Width (cm)",
-    bed_length: "Length (cm)",
+    bed_width: "Width",
+    bed_length: "Length",
     bed_delete: "Delete bed",
     bed_plants: "In this bed",
     bed_none: "Nothing in this bed yet. Add a plant below.",
@@ -65,7 +67,6 @@ const I18N = {
     rotation_short: (y) => `Rotation: same family here in ${y}`,
     bed_enemy: (names) => `Bad neighbour in this bed: ${names}.`,
     take_out: "Take out of bed",
-    meters: "m",
     next_title: "What can go next?",
     next_hint: "Fits this bed now: not the family of the previous crop and no bad neighbours.",
     between_title: "In between",
@@ -75,7 +76,7 @@ const I18N = {
     photo: "Photo",
     photo_added: "Photo added",
     harvest_title: (y) => `Harvest ${y}`,
-    harvest_total: (kg) => `${kg} kg harvested in total. Enjoy!`,
+    harvest_total: (weight) => `${weight} harvested in total. Enjoy!`,
     review_title: (y) => `Looking back on ${y}`,
     review_hint: "How did your plants do? Give stars and choose whether you want them again next year.",
     review_empty: "No plants in this year yet. After the season you can rate them here.",
@@ -219,7 +220,7 @@ const I18N = {
     germ: "germe à partir de",
     planned_for: "Prévu pour le",
     week: "semaine",
-    water_amount_title: "Repère : litres d'eau par m² et par semaine, moins s'il pleut",
+    water_amount_title: "Repère par semaine, moins s'il pleut",
     spacing_title: "Distance sur la ligne × entre les lignes",
     tips_title: "Conseils de culture",
     tip_labels: { about: "À propos de cette variété", thinning: "Semis et éclaircissage", water: "Arrosage", fertilizer: "Fertilisation", care: "À surveiller", taste: "Goût", cooking: "Préparation", dishes: "Plats", flower: "Manger les fleurs", caution: "Attention" },
@@ -230,8 +231,8 @@ const I18N = {
     plan_hint: "Faites glisser une planche pour la déplacer. Touchez-la pour voir ce qui y pousse.",
     plan_empty: "Dessinez votre potager : créez une première planche et faites-la glisser au bon endroit.",
     bed_name: "Nom",
-    bed_width: "Largeur (cm)",
-    bed_length: "Longueur (cm)",
+    bed_width: "Largeur",
+    bed_length: "Longueur",
     bed_delete: "Supprimer la planche",
     bed_plants: "Dans cette planche",
     bed_none: "Rien dans cette planche. Ajoutez une plante ci-dessous.",
@@ -243,7 +244,6 @@ const I18N = {
     rotation_short: (y) => `Rotation : même famille ici en ${y}`,
     bed_enemy: (names) => `Mauvais voisin dans cette planche : ${names}.`,
     take_out: "Retirer de la planche",
-    meters: "m",
     next_title: "Que planter ensuite ?",
     next_hint: "Convient à cette planche maintenant : pas la famille de la culture précédente et pas de mauvais voisins.",
     between_title: "En culture intercalaire",
@@ -253,7 +253,7 @@ const I18N = {
     photo: "Photo",
     photo_added: "Photo ajoutée",
     harvest_title: (y) => `Récolte ${y}`,
-    harvest_total: (kg) => `${kg} kg récoltés au total. Bon appétit !`,
+    harvest_total: (weight) => `${weight} récoltés au total. Bon appétit !`,
     review_title: (y) => `Bilan de ${y}`,
     review_hint: "Comment vos plantes se sont-elles comportées ? Donnez des étoiles et dites si vous les voulez encore l'an prochain.",
     review_empty: "Pas encore de plantes cette année-là. Vous pourrez les noter ici après la saison.",
@@ -397,7 +397,7 @@ const I18N = {
     germ: "keimt ab",
     planned_for: "Geplant für",
     week: "Woche",
-    water_amount_title: "Richtwert: Liter Wasser pro m² und Woche, bei Regen weniger",
+    water_amount_title: "Richtwert pro Woche, bei Regen weniger",
     spacing_title: "Abstand in der Reihe × zwischen den Reihen",
     tips_title: "Anbautipps",
     tip_labels: { about: "Über diese Sorte", thinning: "Säen und ausdünnen", water: "Gießen", fertilizer: "Düngen", care: "Besonders beachten", taste: "Geschmack", cooking: "Zubereitung", dishes: "Gerichte", flower: "Blüten essen", caution: "Vorsicht" },
@@ -408,8 +408,8 @@ const I18N = {
     plan_hint: "Ziehe ein Beet, um es zu verschieben. Tippe es an, um zu sehen, was darin wächst.",
     plan_empty: "Zeichne deinen Garten: Lege dein erstes Beet an und ziehe es an die richtige Stelle.",
     bed_name: "Name",
-    bed_width: "Breite (cm)",
-    bed_length: "Länge (cm)",
+    bed_width: "Breite",
+    bed_length: "Länge",
     bed_delete: "Beet löschen",
     bed_plants: "In diesem Beet",
     bed_none: "In diesem Beet ist noch nichts. Füge unten eine Pflanze hinzu.",
@@ -421,7 +421,6 @@ const I18N = {
     rotation_short: (y) => `Fruchtfolge: gleiche Familie hier ${y}`,
     bed_enemy: (names) => `Schlechter Nachbar in diesem Beet: ${names}.`,
     take_out: "Aus dem Beet nehmen",
-    meters: "m",
     next_title: "Was kann danach kommen?",
     next_hint: "Passt jetzt in dieses Beet: nicht die Familie der Vorkultur und keine schlechten Nachbarn.",
     between_title: "Zwischenkultur",
@@ -431,7 +430,7 @@ const I18N = {
     photo: "Foto",
     photo_added: "Foto hinzugefügt",
     harvest_title: (y) => `Ernte ${y}`,
-    harvest_total: (kg) => `Insgesamt ${kg} kg geerntet. Guten Appetit!`,
+    harvest_total: (weight) => `Insgesamt ${weight} geerntet. Guten Appetit!`,
     review_title: (y) => `Rückblick auf ${y}`,
     review_hint: "Wie waren deine Pflanzen? Vergib Sterne und wähle, ob du sie nächstes Jahr wieder möchtest.",
     review_empty: "In diesem Jahr gibt es noch keine Pflanzen. Nach der Saison kannst du sie hier bewerten.",
@@ -722,7 +721,17 @@ const KEYS = [
 const esc = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const round = (value) => (value === null || value === undefined || value === "" ? "–" : Math.round(Number(value)));
+function lengthInputs(id, label, cm, us, plan = false) {
+  if (!us) {
+    const scale = plan ? 100 : 1;
+    return `<label>${esc(label)} (${plan ? "m" : "cm"})
+      <input id="${id}" type="number" min="${plan ? 1 : 10}" step="any" value="${cm / scale}"></label>`;
+  }
+  const [ft, inches] = splitLength(cm);
+  return `<span class="length-field">${esc(label)}
+    <label><input aria-label="${esc(label)} (ft)" id="${id}-ft" type="number" min="0" step="1" value="${ft}"> ft</label>
+    <label><input aria-label="${esc(label)} (in)" id="${id}-in" type="number" min="0" step="any" value="${inches}"> in</label></span>`;
+}
 
 class MoestuinCard extends HTMLElement {
   constructor() {
@@ -738,7 +747,7 @@ class MoestuinCard extends HTMLElement {
     this._bedSel = null;
     this._bedAdd = "";
     this._amount = "";
-    this._unit = "kg";
+    this._unit = null;
     this._photoFile = null;
     this._media = {};
     this._photoIdx = {};
@@ -762,13 +771,17 @@ class MoestuinCard extends HTMLElement {
   }
 
   set hass(hass) {
+    if (this._hass && usesUSUnits(this._hass) !== usesUSUnits(hass) && !["pieces", "bunches"].includes(this._unit)) {
+      this._amount = "";
+      this._unit = null;
+    }
     this._hass = hass;
     this._findEntities();
     // Only re-render when one of our entities changed, so typing is never interrupted.
     const key =
       Object.values(this._ids || {})
         .map((id) => hass.states[id]?.last_updated + (hass.states[id]?.state ?? ""))
-        .join("|") + (hass.themes?.darkMode ? "d" : "l") + (hass.locale?.language ?? "");
+        .join("|") + (hass.themes?.darkMode ? "d" : "l") + (hass.locale?.language ?? "") + usesUSUnits(hass);
     if (key !== this._lastKey) {
       this._lastKey = key;
       this._render();
@@ -1042,6 +1055,7 @@ class MoestuinCard extends HTMLElement {
 
   _render_today() {
     const t = this._t;
+    const units = displayUnits(this._hass);
     const weather = this._state("weather_today");
     const frost = this._state("frost_warning");
     const water = this._state("water_warning");
@@ -1058,8 +1072,8 @@ class MoestuinCard extends HTMLElement {
             <div class="w-icon">${weatherIcon(a.condition, "big")}</div>
             <div>
               <div class="w-label">${esc(t.today)}</div>
-              <div class="temp">${round(weather.state)}°</div>
-              <div class="w-sub">↑ ${round(a.high)}°  ↓ ${round(a.low)}°  ·  ${round(a.precipitation)} mm</div>
+              <div class="temp">${units.temperature(weather.state, a.unit_of_measurement)}</div>
+              <div class="w-sub">↑ ${units.temperature(a.high)}  ↓ ${units.temperature(a.low)}  ·  ${units.rain(a.precipitation)}</div>
             </div>
           </div>
           <div class="forecast">${(a.forecast || [])
@@ -1069,9 +1083,9 @@ class MoestuinCard extends HTMLElement {
               return `<div class="day ${cold ? "cold" : ""}">
                 <div class="d-name">${esc(t.days[date.getDay()])}</div>
                 ${weatherIcon(day.condition)}
-                <div class="d-high">${round(day.temperature)}°</div>
-                <div class="d-low">${cold ? "❄️ " : ""}${round(day.templow)}°</div>
-                <div class="rain">${day.precipitation ? "💧 " + round(day.precipitation) + " mm" : ""}</div>
+                <div class="d-high">${units.temperature(day.temperature)}</div>
+                <div class="d-low">${cold ? "❄️ " : ""}${units.temperature(day.templow)}</div>
+                <div class="rain">${day.precipitation ? "💧 " + units.rain(day.precipitation) : ""}</div>
               </div>`;
             })
             .join("")}</div>
@@ -1089,7 +1103,7 @@ class MoestuinCard extends HTMLElement {
       // Older versions had no "frost" attribute: treat those as frost.
       const real = frost.attributes.frost !== false;
       warnings.push(`<div class="alert cold"><span class="a-icon">${real ? "❄️" : "🌡️"}</span>
-        <div><b>${esc(real ? t.frost : t.cold)} (${round(frost.attributes.lowest_temperature)}°)</b>${inOpen.length ? `<div>${esc(real ? t.frost_plants : t.cold_plants)}: ${esc(inOpen.join(", "))}</div>` : ""}${advice.map((a) => `<div>${esc(a)}</div>`).join("")}</div></div>`);
+        <div><b>${esc(real ? t.frost : t.cold)} (${units.temperature(frost.attributes.lowest_temperature)})</b>${inOpen.length ? `<div>${esc(real ? t.frost_plants : t.cold_plants)}: ${esc(inOpen.join(", "))}</div>` : ""}${advice.map((a) => `<div>${esc(a)}</div>`).join("")}</div></div>`);
     }
     if (water?.state === "on") {
       const beds = water.attributes.beds || [];
@@ -1169,6 +1183,7 @@ class MoestuinCard extends HTMLElement {
 
   _render_garden() {
     const t = this._t;
+    const units = displayUnits(this._hass);
     const garden = this._state("garden");
     const crops = this._state("crop_database")?.attributes.crops || [];
     const plants = garden?.attributes.plants || [];
@@ -1206,10 +1221,10 @@ class MoestuinCard extends HTMLElement {
           ${p.variety_type ? `<div class="muted small variety-type">${esc(p.variety_type)}</div>` : ""}
           <div class="facts">
             ${p.sun ? `<span class="fact sun">☀️ ${esc(p.sun)}</span>` : ""}
-            ${p.water ? `<span class="fact water" ${p.water_l_m2_week ? `title="${esc(t.water_amount_title)}"` : ""}>💧 ${esc(p.water)}${p.water_l_m2_week ? ` · ${round(p.water_l_m2_week)} l/m²/${esc(t.week)}` : ""}</span>` : ""}
-            ${p.min_temp_c !== null && p.min_temp_c !== undefined ? `<span class="fact temp">🌡️ ${round(p.min_temp_c)}°</span>` : ""}
-            ${p.germination_min_c !== null && p.germination_min_c !== undefined ? `<span class="fact germ">🌱 ${esc(t.germ)} ${round(p.germination_min_c)}°</span>` : ""}
-            ${p.spacing_cm ? `<span class="fact space" title="${esc(t.spacing_title)}">↔ ${round(p.spacing_cm)}${p.row_spacing_cm ? ` × ${round(p.row_spacing_cm)}` : ""} cm</span>` : ""}
+            ${p.water ? `<span class="fact water" ${p.water_l_m2_week ? `title="${esc(t.water_amount_title)}"` : ""}>💧 ${esc(p.water)}${p.water_l_m2_week ? ` · ${units.watering(p.water_l_m2_week)}/${esc(t.week)}` : ""}</span>` : ""}
+            ${p.min_temp_c !== null && p.min_temp_c !== undefined ? `<span class="fact temp">🌡️ ${units.temperature(p.min_temp_c)}</span>` : ""}
+            ${p.germination_min_c !== null && p.germination_min_c !== undefined ? `<span class="fact germ">🌱 ${esc(t.germ)} ${units.temperature(p.germination_min_c)}</span>` : ""}
+            ${p.spacing_cm ? `<span class="fact space" title="${esc(t.spacing_title)}">↔ ${units.spacing(p.spacing_cm, p.row_spacing_cm)}</span>` : ""}
           </div>
           ${this._tipBlock(p.tips, ["about", "thinning", "water", "fertilizer", "care"], t.tips_title)}
           ${this._tipBlock(p.tips, ["taste", "cooking", "dishes", "flower"], t.kitchen_title, "kitchen")}
@@ -1249,7 +1264,7 @@ class MoestuinCard extends HTMLElement {
     const t = this._t;
     const rows = keys.filter((k) => tips?.[k]);
     if (!rows.length) return "";
-    return `<details class="tips ${cls}"><summary>${esc(title)}</summary>${rows.map((k) => `<p><b>${esc(t.tip_labels[k] || k)}</b> ${esc(tips[k])}</p>`).join("")}</details>`;
+    return `<details class="tips ${cls}"><summary>${esc(title)}</summary>${rows.map((k) => `<p><b>${esc(t.tip_labels[k] || k)}</b> ${esc(displayUnits(this._hass).tip(tips[k]))}</p>`).join("")}</details>`;
   }
 
   _isoToday() {
@@ -1263,6 +1278,9 @@ class MoestuinCard extends HTMLElement {
 
   _render_agenda() {
     const t = this._t;
+    const units = displayUnits(this._hass);
+    const logUnits = units.us ? { lb: "lb", oz: "oz", pieces: t.units.pieces, bunches: t.units.bunches } : t.units;
+    const weight = (n, unit = "kg") => units.weight(n, unit, t.units);
     const plants = this._state("garden")?.attributes.plants || [];
     const crops = this._state("crop_database")?.attributes.crops || [];
     const today = this._isoToday();
@@ -1281,7 +1299,7 @@ class MoestuinCard extends HTMLElement {
         <div class="log-form extra">
           <label class="amount">${esc(t.amount)}
             <span><input id="log-amount" type="number" min="0" step="0.1" value="${esc(this._amount)}">
-            <select id="log-unit">${Object.entries(t.units).map(([k, v]) => `<option value="${k}" ${k === this._unit ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></span>
+            <select id="log-unit">${Object.entries(logUnits).map(([k, v]) => `<option value="${k}" ${k === (this._unit || (units.us ? "lb" : "kg")) ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></span>
           </label>
           <label class="photo-btn ${this._photoFile ? "has" : ""}">📷 ${esc(this._photoFile ? t.photo_added : t.photo)}
             <input id="log-photo" type="file" accept="image/*" capture="environment" hidden>
@@ -1380,15 +1398,14 @@ class MoestuinCard extends HTMLElement {
     const rowsH = Object.values(totals).sort((a, b) => b.kg - a.kg);
     const maxKg = Math.max(0.001, ...rowsH.map((r) => r.kg));
     const sumKg = rowsH.reduce((s, r) => s + r.kg, 0);
-    const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString(this._hass.locale?.language || this._lang);
     const harvest = `
       <section class="box">
         <div class="box-title">🧺 ${esc(t.harvest_title(year))}</div>
-        ${rowsH.length ? `${sumKg ? `<div class="harvest-total">${esc(t.harvest_total(fmt(sumKg)))}</div>` : ""}
+        ${rowsH.length ? `${sumKg ? `<div class="harvest-total">${esc(t.harvest_total(weight(sumKg)))}</div>` : ""}
           <div class="h-list">${rowsH.map((r) => `<div class="h-row">
             ${this._icon(r.plant)}<span class="h-name">${esc(r.plant.name)}</span>
             <div class="h-bar"><i style="width:${Math.max(3, (r.kg / maxKg) * 100)}%"></i></div>
-            <span class="h-val">${r.kg ? `${fmt(r.kg)} kg` : ""}${Object.entries(r.other).map(([u, n]) => ` ${fmt(n)} ${esc(t.units[u] || u)}`).join("")}</span>
+            <span class="h-val">${r.kg ? esc(weight(r.kg)) : ""}${Object.entries(r.other).map(([u, n]) => ` ${esc(weight(n, u))}`).join("")}</span>
           </div>`).join("")}</div>` : `<div class="muted small">${esc(t.harvest_empty)}</div>`}
       </section>`;
 
@@ -1397,7 +1414,7 @@ class MoestuinCard extends HTMLElement {
     const reviews = this._state("garden")?.attributes.reviews || [];
     const stars = (p) => [1, 2, 3, 4, 5].map((n) => `<button class="star-btn ${(p.review?.rating || 0) >= n ? "on" : ""}" data-rate="${esc(p.uid)}|${n}" title="${n}">★</button>`).join("");
     const verdictBtns = (p) => Object.keys(t.verdicts).map((v) => `<button class="pill v-btn ${v} ${p.review?.verdict === v ? "on" : ""}" data-verdict="${esc(p.uid)}|${v}">${t.verdict_icons[v]} ${esc(t.verdicts[v])}</button>`).join("");
-    const totalsTxt = (p) => Object.entries(p.harvest_totals || {}).map(([u, n]) => `${fmt(n)} ${t.units[u] || u}`).join(" + ");
+    const totalsTxt = (p) => Object.entries(p.harvest_totals || {}).map(([u, n]) => weight(n, u)).join(" + ");
     const listOf = (verdict) => reviews.filter((r) => r.verdict === verdict).map((r) => `<span class="chip">${this._icon(r)} ${esc(r.name)}${r.rating ? ` <span class="muted small">${"★".repeat(r.rating)}</span>` : ""}</span>`).join("");
     const again = listOf("repeat");
     const never = listOf("avoid");
@@ -1430,7 +1447,7 @@ class MoestuinCard extends HTMLElement {
       return `${head}<div class="d-row">
         <span class="d-date">${esc(this._fmtDate(e.date, { day: "numeric" }))}</span>
         <span class="circle small" style="--c:${st.color};--soft:${st.soft}"><ha-icon icon="${st.icon}"></ha-icon></span>
-        <div class="d-text"><b>${esc(e.plant.name)}</b> · ${esc(t.log[e.action] || e.action)}${e.amount ? ` · <b>${esc(String(e.amount).replace(".", this._lang === "en" ? "." : ","))} ${esc(t.units[e.unit] || e.unit)}</b>` : ""}${e.note ? `<div class="muted small">${esc(e.note)}</div>` : ""}</div>
+        <div class="d-text"><b>${esc(e.plant.name)}</b> · ${esc(t.log[e.action] || e.action)}${e.amount ? ` · <b>${esc(weight(e.amount, e.unit || "kg"))}</b>` : ""}${e.note ? `<div class="muted small">${esc(e.note)}</div>` : ""}</div>
         ${e.photo && this._mediaUrl(e.photo) ? `<img class="d-thumb" src="${esc(this._mediaUrl(e.photo))}" alt="">` : ""}
         <button class="pill ghost" data-unlog="${esc(e.plant.uid)}|${esc(e.id)}" title="${esc(t.remove)}"><ha-icon icon="mdi:close"></ha-icon></button>
       </div>`;
@@ -1512,8 +1529,8 @@ class MoestuinCard extends HTMLElement {
       const data = { plant, action, date };
       if (!quiet) {
         if (this._amount !== "" && Number(this._amount) > 0) {
-          data.amount = Number(this._amount);
-          data.unit = this._unit;
+          const unit = this._unit || (usesUSUnits(this._hass) ? "lb" : "kg");
+          Object.assign(data, metricHarvest(Number(this._amount), unit));
         }
         if (this._photoFile) data.photo = await this._uploadPhoto(this._photoFile);
       }
@@ -1592,6 +1609,7 @@ class MoestuinCard extends HTMLElement {
 
   _render_plan() {
     const t = this._t;
+    const us = usesUSUnits(this._hass);
     const { plants, beds, size } = this._plan();
     const sel = beds.find((b) => b.id === this._bedSel);
     const growing = plants.filter((p) => !p.harvested);
@@ -1651,8 +1669,8 @@ class MoestuinCard extends HTMLElement {
       detail = `<section class="box bed-detail">
         <div class="bed-form">
           <label>${esc(t.bed_name)}<input id="bed-name" value="${esc(sel.name)}"></label>
-          <label>${esc(t.bed_width)}<input id="bed-width" type="number" min="10" step="10" value="${sel.width}"></label>
-          <label>${esc(t.bed_length)}<input id="bed-length" type="number" min="10" step="10" value="${sel.length}"></label>
+          ${lengthInputs("bed-width", t.bed_width, sel.width, us)}
+          ${lengthInputs("bed-length", t.bed_length, sel.length, us)}
           <label>${esc(t.moisture)} <span class="muted">(${esc(t.optional)})</span><input id="bed-moisture" list="moisture-list" value="${esc(sel.moisture_entity || "")}" placeholder="sensor.…"></label>
           <label>${esc(t.valve)} <span class="muted">(${esc(t.optional)})</span><input id="bed-valve" list="valve-list" value="${esc(sel.valve_entity || "")}" placeholder="valve.… / switch.…"></label>
           <datalist id="moisture-list">${Object.values(this._hass.states).filter((s) => s.entity_id.startsWith("sensor.") && (s.attributes.device_class === "moisture" || s.attributes.device_class === "humidity" && /soil|bodem|grond/i.test(s.entity_id))).map((s) => `<option value="${esc(s.entity_id)}">${esc(s.attributes.friendly_name || "")}</option>`).join("")}</datalist>
@@ -1699,7 +1717,7 @@ class MoestuinCard extends HTMLElement {
           <button class="primary" id="bed-new"><ha-icon icon="mdi:plus"></ha-icon> ${esc(t.plan_new_bed)}</button>
           ${PLACES.slice(1).map((p) => `<button class="pill" data-new-place="${p}"><ha-icon icon="${PLACE_ICONS[p]}"></ha-icon>${esc(PLACE_TEXT[this._lang].name[p])}</button>`).join("")}
           <span class="plan-size">${esc(t.plan_size)}
-            <input id="plan-w" type="number" min="1" step="0.5" value="${size.width / 100}"> × <input id="plan-l" type="number" min="1" step="0.5" value="${size.length / 100}"> ${esc(t.meters)}
+            ${lengthInputs("plan-w", t.bed_width, size.width, us, true)} × ${lengthInputs("plan-l", t.bed_length, size.length, us, true)}
             <button class="pill" id="plan-save">${esc(t.plan_save)}</button></span>
         </div>
         <div class="plan-wrap">${svg}</div>
@@ -1769,6 +1787,7 @@ class MoestuinCard extends HTMLElement {
 
   _wirePlan() {
     const root = this.shadowRoot;
+    const us = usesUSUnits(this._hass);
     const svg = root.querySelector("#plan-svg");
     if (!svg) return;
     const call = (service, data) => this._hass.callService("moestuin", service, data, undefined, true, true);
@@ -1782,9 +1801,9 @@ class MoestuinCard extends HTMLElement {
     root.querySelectorAll("[data-new-place]").forEach((btn) => btn.addEventListener("click", () => newBed({ location: btn.dataset.newPlace })));
     root.querySelectorAll("[data-place]").forEach((btn) => btn.addEventListener("click", () => saveBed({ location: btn.dataset.place })));
     root.querySelector("#plan-save")?.addEventListener("click", () => {
-      const w = Math.round(Number(root.querySelector("#plan-w").value) * 100);
-      const l = Math.round(Number(root.querySelector("#plan-l").value) * 100);
-      if (w >= 100 && l >= 100) call("set_plan", { width: w, length: l });
+      const width = readLength(root, "plan-w", us, 100);
+      const length = readLength(root, "plan-l", us, 100);
+      if ([width, length].every((cm) => cm >= 100 && cm <= 100000)) call("set_plan", { width, length });
     });
     // Drag beds; a click without moving selects the bed.
     const toCm = (ev) => {
@@ -1831,16 +1850,20 @@ class MoestuinCard extends HTMLElement {
     const sel = this._bedSel;
     if (!sel) return;
     // Changing the place also keeps what was typed in the other fields.
-    const saveBed = (extra = {}) =>
-      call("save_bed", {
+    const saveBed = (extra = {}) => {
+      const width = readLength(root, "bed-width", us);
+      const length = readLength(root, "bed-length", us);
+      if (![width, length].every((cm) => cm >= 10 && cm <= 100000)) return;
+      return call("save_bed", {
         bed_id: sel,
         name: root.querySelector("#bed-name").value.trim() || undefined,
-        width: Number(root.querySelector("#bed-width").value),
-        length: Number(root.querySelector("#bed-length").value),
+        width,
+        length,
         moisture_entity: root.querySelector("#bed-moisture").value.trim(),
         valve_entity: root.querySelector("#bed-valve").value.trim(),
         ...extra,
       });
+    };
     root.querySelector("#bed-save")?.addEventListener("click", () => saveBed());
     root.querySelector("#bed-water")?.addEventListener("click", () => call("water_bed", { bed: sel }));
     root.querySelector("#bed-delete")?.addEventListener("click", () => {
@@ -2420,6 +2443,9 @@ const STYLES = `
     font: inherit; width: 64px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(120,130,100,0.3);
     background: var(--mt-bg); color: var(--mt-text);
   }
+  .length-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .length-field label { white-space: nowrap; }
+  .length-field input { width: 3.5rem; }
   .plan-wrap { border-radius: 16px; overflow: hidden; background: #e7f0d8; margin-bottom: 8px; }
   .dark .plan-wrap { background: #26301f; }
   #plan-svg { display: block; width: 100%; height: auto; max-height: 520px; touch-action: none; user-select: none; }
@@ -2447,6 +2473,8 @@ const STYLES = `
   .bed-detail { display: flex; flex-direction: column; gap: 10px; }
   .bed-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
   .bed-form label { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--mt-muted); }
+  .bed-form .length-field { font-size: 0.78rem; font-weight: 700; color: var(--mt-muted); }
+  .bed-form .length-field label { flex-direction: row; align-items: center; }
   .bed-form #bed-name { width: 150px; }
   .bed-form #bed-delete { margin-left: auto; }
   .small-title { font-size: 0.95rem; margin: 4px 0 0; }

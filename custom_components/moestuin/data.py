@@ -8,6 +8,7 @@ import logging
 import uuid
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfLength
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
@@ -29,6 +30,7 @@ from .pests import Pests
 from .share import async_share_plant
 from .shop import Shop
 from .tips import Tips
+from .units import DisplayUnits
 from .year_plan import YearPlans
 
 _LOGGER = logging.getLogger(__name__)
@@ -56,6 +58,11 @@ class MoestuinData:
     def language(self) -> str:
         """Return the configured language."""
         return ui_language(self.option(CONF_LANGUAGE))
+
+    @property
+    def display_units(self) -> DisplayUnits:
+        """Use Home Assistant’s configured unit system for user-facing text."""
+        return DisplayUnits(self.weather.hass.config.units.length_unit == UnitOfLength.MILES)
 
     def shop_url(self, crop_name: str) -> str | None:
         """Return a 'buy seeds' link, unless the user turned shop links off."""

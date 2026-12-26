@@ -4,6 +4,8 @@
  * the user's trays from the microgreens sensor.
  */
 
+import { displayUnits, metricHarvest, usesUSUnits } from "./moestuin-units.js";
+
 const TEXTS = {
   en: {
     intro: "Fresh greens from your windowsill, all year round.",
@@ -29,7 +31,7 @@ const TEXTS = {
     },
     care: { tray: "Mist every day and keep the soil moist, not wet.", sprouter: "Rinse twice a day and drain well." },
     harvest: "Harvested",
-    amount: "How many grams? (optional)",
+    amount: (unit) => `Weight (${unit}, optional)`,
     save: "Save",
     cancel: "Cancel",
     remove: "Remove",
@@ -46,8 +48,8 @@ const TEXTS = {
     soak: ([a, b]) => `Soak the seed in cold water for ${a === b ? a : `${a} to ${b}`} hours.`,
     soak_time: ([a, b]) => `${a === b ? a : `${a}-${b}`} hours`,
     sow: {
-      tray: (g) => `Fill a 20 × 30 cm tray with 2 to 3 cm of moist potting soil or a growing mat. Spread about ${g} grams of seed evenly and press it down.`,
-      sprouter: (g) => `Spread about ${g} grams of seed over a sprouting tray with a grid, without soil. Rinse twice a day with cold water and drain well.`,
+      tray: (g, traySize, depth) => `Fill a ${traySize} tray with ${depth} of moist potting soil or a growing mat. Spread about ${g} of seed evenly and press it down.`,
+      sprouter: (g) => `Spread about ${g} of seed over a sprouting tray with a grid, without soil. Rinse twice a day with cold water and drain well.`,
     },
     dark: "Cover the tray to keep it dark. Keep it moist and check it every day.",
     dark_always: "Keep the tray dark until harvest.",
@@ -90,7 +92,7 @@ const TEXTS = {
     },
     care: { tray: "Vaporisez chaque jour et gardez la terre humide, pas détrempée.", sprouter: "Rincez deux fois par jour et égouttez bien." },
     harvest: "Récolté",
-    amount: "Combien de grammes ? (facultatif)",
+    amount: (unit) => `Poids (${unit}, facultatif)`,
     save: "Enregistrer",
     cancel: "Annuler",
     remove: "Supprimer",
@@ -107,8 +109,8 @@ const TEXTS = {
     soak: ([a, b]) => `Faites tremper les graines dans l'eau froide pendant ${a === b ? a : `${a} à ${b}`} heures.`,
     soak_time: ([a, b]) => `${a === b ? a : `${a}-${b}`} heures`,
     sow: {
-      tray: (g) => `Remplissez un plateau de 20 × 30 cm avec 2 à 3 cm de terreau humide ou un tapis de culture. Répartissez environ ${g} grammes de graines et appuyez légèrement.`,
-      sprouter: (g) => `Répartissez environ ${g} grammes de graines sur un germoir à grille, sans terre. Rincez deux fois par jour à l'eau froide et égouttez bien.`,
+      tray: (g, traySize, depth) => `Remplissez un plateau de ${traySize} avec ${depth} de terreau humide ou un tapis de culture. Répartissez environ ${g} de graines et appuyez légèrement.`,
+      sprouter: (g) => `Répartissez environ ${g} de graines sur un germoir à grille, sans terre. Rincez deux fois par jour à l'eau froide et égouttez bien.`,
     },
     dark: "Couvrez le plateau pour le garder à l'obscurité. Gardez-le humide et vérifiez-le chaque jour.",
     dark_always: "Gardez le plateau à l'obscurité jusqu'à la récolte.",
@@ -151,7 +153,7 @@ const TEXTS = {
     },
     care: { tray: "Täglich besprühen und die Erde feucht halten, nicht nass.", sprouter: "Zweimal täglich spülen und gut abtropfen lassen." },
     harvest: "Geerntet",
-    amount: "Wie viel Gramm? (optional)",
+    amount: (unit) => `Gewicht (${unit}, optional)`,
     save: "Speichern",
     cancel: "Abbrechen",
     remove: "Entfernen",
@@ -168,8 +170,8 @@ const TEXTS = {
     soak: ([a, b]) => `Weiche die Samen ${a === b ? a : `${a} bis ${b}`} Stunden in kaltem Wasser ein.`,
     soak_time: ([a, b]) => `${a === b ? a : `${a}-${b}`} Stunden`,
     sow: {
-      tray: (g) => `Fülle eine Schale von 20 × 30 cm mit 2 bis 3 cm feuchter Erde oder einer Anzuchtmatte. Verteile etwa ${g} Gramm Samen gleichmäßig und drücke sie leicht an.`,
-      sprouter: (g) => `Verteile etwa ${g} Gramm Samen auf einer Keimschale mit Gitter, ohne Erde. Spüle zweimal täglich mit kaltem Wasser und lass alles gut abtropfen.`,
+      tray: (g, traySize, depth) => `Fülle eine Schale von ${traySize} mit ${depth} feuchter Erde oder einer Anzuchtmatte. Verteile etwa ${g} Samen gleichmäßig und drücke sie leicht an.`,
+      sprouter: (g) => `Verteile etwa ${g} Samen auf einer Keimschale mit Gitter, ohne Erde. Spüle zweimal täglich mit kaltem Wasser und lass alles gut abtropfen.`,
     },
     dark: "Decke die Schale ab, damit es dunkel bleibt. Halte sie feucht und schau jeden Tag nach.",
     dark_always: "Halte die Schale bis zur Ernte dunkel.",
@@ -226,11 +228,12 @@ class MoestuinMicrogreens extends HTMLElement {
     const first = !this._context;
     const language = !first && context.language !== this._context.language;
     // The state object is replaced only when a tray changed, so other updates never redraw.
+    const unitsChanged = !first && usesUSUnits(context.hass) !== usesUSUnits(this._context.hass);
     const trays = first || context.state !== this._context.state || context.dark !== this._context.dark;
     this._context = context;
     this.toggleAttribute("dark", context.dark);
     if (first || language) this._load();
-    else if (trays && this._list && !this._open) this._render();
+    else if ((trays || unitsChanged) && this._list && (!this._open || unitsChanged)) this._render();
   }
 
   get context() {
@@ -301,13 +304,14 @@ class MoestuinMicrogreens extends HTMLElement {
 
   _tray(tray) {
     const t = this._t;
+    const us = usesUSUnits(this._context.hass);
     const s = tray.stage;
     const next = s === "late" ? t.next.late
       : s === "ready" ? t.next.ready(this._date(tray.ready_until))
       : s === "dark" && tray.light_on ? t.next.dark(this._date(tray.light_on))
       : t.next.harvest(this._date(tray.ready_from));
     const actions = this._harvesting === tray.id
-      ? `<form class="amount" data-amount="${esc(tray.id)}"><label>${esc(t.amount)}<input type="number" min="0" step="1" inputmode="numeric"></label>
+      ? `<form class="amount" data-amount="${esc(tray.id)}"><label>${esc(t.amount(us ? "oz" : "g"))}<input type="number" min="0" step="${us ? 0.01 : 1}" inputmode="${us ? "decimal" : "numeric"}"></label>
           <button class="primary">${esc(t.save)}</button><button type="button" class="soft" data-cancel>${esc(t.cancel)}</button></form>`
       : `<div class="buttons"><button class="${s === "ready" || s === "late" ? "primary" : "soft"}" data-harvest="${esc(tray.id)}">${esc(t.harvest)}</button>
           <button class="quiet" data-remove="${esc(tray.id)}">${esc(this._removing === tray.id ? t.remove_sure : t.remove)}</button></div>`;
@@ -332,7 +336,7 @@ class MoestuinMicrogreens extends HTMLElement {
       <h3>${esc(t.mine)}</h3>
       ${trays.length ? `<div class="trays">${trays.map((tray) => this._tray(tray)).join("")}</div>` : `<p class="empty">${esc(t.none_yet)}</p>`}
       ${harvested.length ? `<details ${this._history ? "open" : ""}><summary>${esc(t.history)} (${harvested.length})</summary><ul>${harvested
-        .map((h) => `<li><span><b>${esc(h.name)}</b> <span class="muted">${esc(this._date(h.harvested_on))}, ${esc(t.harvested_after(daysBetween(h.sown_on, h.harvested_on)))}${h.amount_g ? `, ${esc(h.amount_g)} g` : ""}</span></span>
+        .map((h) => `<li><span><b>${esc(h.name)}</b> <span class="muted">${esc(this._date(h.harvested_on))}, ${esc(t.harvested_after(daysBetween(h.sown_on, h.harvested_on)))}${h.amount_g ? `, ${esc(displayUnits(this._context.hass).weight(h.amount_g, "g"))}` : ""}</span></span>
           <button class="soft" data-again="${esc(h.crop_id)}">${esc(t.again)}</button></li>`)
         .join("")}</ul></details>` : ""}
       <h3>${esc(t.choose)}</h3>
@@ -383,7 +387,7 @@ class MoestuinMicrogreens extends HTMLElement {
       ev.preventDefault();
       const amount = ev.target.querySelector("input").value;
       this._harvesting = null;
-      await this._act("harvest_microgreens", { tray: ev.target.dataset.amount, ...(amount ? { amount: Number(amount) } : {}) });
+      await this._act("harvest_microgreens", { tray: ev.target.dataset.amount, ...(amount ? { amount: metricHarvest(Number(amount), usesUSUnits(this._context.hass) ? "oz" : "g").amount } : {}) });
       this._render();
     });
   }
@@ -418,7 +422,8 @@ class MoestuinMicrogreens extends HTMLElement {
     const [from, until] = m.harvest_days;
     const steps = [];
     if (m.soak_hours) steps.push(["soak", t.soak_time(m.soak_hours), t.soak(m.soak_hours)]);
-    steps.push(["sow", t.day_n(0), t.sow[m.method](m.seed_g)]);
+    const units = displayUnits(this._context.hass);
+    steps.push(["sow", t.day_n(0), t.sow[m.method](units.weight(m.seed_g, "g"), units.spacing(20, 30), units.depthRange(2, 3))]);
     if (m.dark_days === null) steps.push(["dark", t.day_range(0, from), t.dark_always]);
     else if (m.dark_days === 0) steps.push(["light", t.day_range(0, from), t.light_now]);
     else steps.push(["dark", t.day_range(0, m.dark_days), t.dark], ["light", t.day_range(m.dark_days, from), t.light]);
@@ -428,11 +433,12 @@ class MoestuinMicrogreens extends HTMLElement {
 
   _renderItem(m) {
     const t = this._t;
+    const units = displayUnits(this._context.hass);
     const facts = [
       [t.facts.harvest, t.days(m.harvest_days)],
       [t.facts.level, t.levels[m.level]],
-      [t.facts.seed, `±${m.seed_g} g`],
-      [t.facts.temp, `${m.temp_c[0]}-${m.temp_c[1]} °C`],
+      [t.facts.seed, `±${units.weight(m.seed_g, "g")}`],
+      [t.facts.temp, units.temperatureRange(...m.temp_c)],
       ...(m.regrow ? [[t.facts.regrow, t.once]] : []),
     ];
     this._frame(`
@@ -448,7 +454,7 @@ class MoestuinMicrogreens extends HTMLElement {
       <section><h3>${esc(t.how)}</h3><ol class="steps">${this._steps(m)
         .map(([key, when, text]) => `<li class="s-${key}"><div><b>${esc(t.steps[key])}</b> <span class="muted">${esc(when)}</span></div><p>${esc(text)}</p></li>`)
         .join("")}</ol></section>
-      <section class="three">${["grow", "taste", "dishes"].map((k) => `<div><h4>${esc(t.tips[k])}</h4><p>${esc(m.tips[k])}</p></div>`).join("")}</section>
+      <section class="three">${["grow", "taste", "dishes"].map((k) => `<div><h4>${esc(t.tips[k])}</h4><p>${esc(units.tip(m.tips[k]))}</p></div>`).join("")}</section>
       ${this._safety(m)}`);
     const root = this.shadowRoot;
     root.querySelector("#back").addEventListener("click", () => this._close());

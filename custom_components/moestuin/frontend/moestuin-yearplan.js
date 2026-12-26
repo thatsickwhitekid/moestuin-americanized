@@ -4,6 +4,8 @@
  * mode "plan" shows the whole plan, mode "suggest" only the crop suggestions.
  */
 
+import { displayUnits } from "./moestuin-units.js";
+
 const T = {
   en: {
     title: "What do you want to eat?",
@@ -14,14 +16,14 @@ const T = {
     from_garden: "Copy from my garden",
     unknown: (n) => `${n} is not in the crop list.`, failed: "Making the plan did not work.",
     heading: (y) => `Year plan ${y}`, summary: (p, c) => `${p} ${p === 1 ? "person" : "people"} · ${c} ${c === 1 ? "crop" : "crops"}`,
-    no_beds: (m) => `You have not drawn any beds yet. This plan needs about ${m} m². Draw your beds on the Garden plan tab and make the plan again to give every crop a spot.`,
-    scaled: (pct, need, have) => `Not everything fits: the busiest moment needs about ${need} m² and your beds are ${have} m² together. The plan has about ${pct}% of the amounts.`,
+    no_beds: (m) => `You have not drawn any beds yet. This plan needs about ${m}. Draw your beds on the Garden plan tab and make the plan again to give every crop a spot.`,
+    scaled: (pct, need, have) => `Not everything fits: the busiest moment needs about ${need} and your beds are ${have} together. The plan has about ${pct}% of the amounts.`,
     unplaced: (n) => `No spot found for ${n}. Choose fewer crops or add a bed.`,
     present: (n) => `Already in your garden, so not planned again: ${n}.`,
     too_late: (n) => `Too late to start this year: ${n}.`,
     tasks: "What to do when", beds: "What grows where", shopping: "Shopping list",
     action: { sow_indoors: "sow indoors", sow_outdoors: "sow outdoors", plant_out: "plant out", set_out: "set out" },
-    plants: (n) => `${n} ${n === 1 ? "plant" : "plants"}`, row: (m) => `${m} m row`,
+    plants: (n) => `${n} ${n === 1 ? "plant" : "plants"}`, row: (m) => `${m} row`,
     seedlings: "buy young plants", done: "Done", is_done: "Done", harvest: "Harvest", no_bed: "No bed yet",
     move: "Other bed", friends: (n) => `good neighbours: ${n}`, enemies: (n) => `bad neighbour in this bed: ${n}`,
     rotation: (n) => `same family grew here before: ${n}`, stays: "stays",
@@ -47,14 +49,14 @@ const T = {
     from_garden: "Reprendre de mon potager",
     unknown: (n) => `${n} n'est pas dans la liste des cultures.`, failed: "Impossible de créer le plan.",
     heading: (y) => `Plan annuel ${y}`, summary: (p, c) => `${p} ${p === 1 ? "personne" : "personnes"} · ${c} ${c === 1 ? "culture" : "cultures"}`,
-    no_beds: (m) => `Vous n'avez pas encore dessiné de planches. Ce plan demande environ ${m} m². Dessinez vos planches dans l'onglet Plan du potager et refaites le plan pour donner une place à chaque culture.`,
-    scaled: (pct, need, have) => `Tout ne tient pas : au moment le plus chargé, il faut environ ${need} m² et vos planches font ${have} m² au total. Le plan contient environ ${pct} % des quantités.`,
+    no_beds: (m) => `Vous n'avez pas encore dessiné de planches. Ce plan demande environ ${m}. Dessinez vos planches dans l'onglet Plan du potager et refaites le plan pour donner une place à chaque culture.`,
+    scaled: (pct, need, have) => `Tout ne tient pas : au moment le plus chargé, il faut environ ${need} et vos planches font ${have} au total. Le plan contient environ ${pct} % des quantités.`,
     unplaced: (n) => `Pas de place trouvée pour ${n}. Choisissez moins de cultures ou ajoutez une planche.`,
     present: (n) => `Déjà dans votre potager, donc pas prévu de nouveau : ${n}.`,
     too_late: (n) => `Trop tard pour commencer cette année : ${n}.`,
     tasks: "Que faire et quand", beds: "Ce qui pousse où", shopping: "Liste d'achats",
     action: { sow_indoors: "semer à l'intérieur", sow_outdoors: "semer dehors", plant_out: "planter dehors", set_out: "planter" },
-    plants: (n) => `${n} ${n === 1 ? "plante" : "plantes"}`, row: (m) => `${m} m de ligne`,
+    plants: (n) => `${n} ${n === 1 ? "plante" : "plantes"}`, row: (m) => `${m} de ligne`,
     seedlings: "acheter de jeunes plants", done: "Fait", is_done: "Fait", harvest: "Récolter", no_bed: "Pas encore de planche",
     move: "Autre planche", friends: (n) => `bons voisins : ${n}`, enemies: (n) => `mauvais voisin dans cette planche : ${n}`,
     rotation: (n) => `même famille ici auparavant : ${n}`, stays: "reste en place",
@@ -80,14 +82,14 @@ const T = {
     from_garden: "Aus meinem Garten übernehmen",
     unknown: (n) => `${n} steht nicht in der Liste.`, failed: "Der Plan konnte nicht erstellt werden.",
     heading: (y) => `Jahresplan ${y}`, summary: (p, c) => `${p} ${p === 1 ? "Person" : "Personen"} · ${c} ${c === 1 ? "Kultur" : "Kulturen"}`,
-    no_beds: (m) => `Du hast noch keine Beete gezeichnet. Dieser Plan braucht etwa ${m} m². Zeichne deine Beete unter Gartenplan und erstelle den Plan neu, dann bekommt jede Kultur einen Platz.`,
-    scaled: (pct, need, have) => `Es passt nicht alles: In der vollsten Zeit braucht es etwa ${need} m², deine Beete haben zusammen ${have} m². Der Plan enthält etwa ${pct} % der Mengen.`,
+    no_beds: (m) => `Du hast noch keine Beete gezeichnet. Dieser Plan braucht etwa ${m}. Zeichne deine Beete unter Gartenplan und erstelle den Plan neu, dann bekommt jede Kultur einen Platz.`,
+    scaled: (pct, need, have) => `Es passt nicht alles: In der vollsten Zeit braucht es etwa ${need}, deine Beete haben zusammen ${have}. Der Plan enthält etwa ${pct} % der Mengen.`,
     unplaced: (n) => `Kein Platz gefunden für ${n}. Wähle weniger Kulturen oder füge ein Beet hinzu.`,
     present: (n) => `Schon in deinem Garten, deshalb nicht noch einmal geplant: ${n}.`,
     too_late: (n) => `Dieses Jahr zu spät zum Anfangen: ${n}.`,
     tasks: "Was wann zu tun ist", beds: "Was wo wächst", shopping: "Einkaufsliste",
     action: { sow_indoors: "drinnen säen", sow_outdoors: "draußen säen", plant_out: "auspflanzen", set_out: "stecken" },
-    plants: (n) => `${n} ${n === 1 ? "Pflanze" : "Pflanzen"}`, row: (m) => `${m} m Reihe`,
+    plants: (n) => `${n} ${n === 1 ? "Pflanze" : "Pflanzen"}`, row: (m) => `${m} Reihe`,
     seedlings: "Jungpflanzen kaufen", done: "Erledigt", is_done: "Erledigt", harvest: "Ernten", no_bed: "Noch kein Beet",
     move: "Anderes Beet", friends: (n) => `gute Nachbarn: ${n}`, enemies: (n) => `schlechter Nachbar in diesem Beet: ${n}`,
     rotation: (n) => `gleiche Familie stand hier schon: ${n}`, stays: "bleibt stehen",
@@ -147,8 +149,8 @@ class MoestuinYearPlan extends HTMLElement {
     return this._d.state?.attributes || {};
   }
 
-  _num(value) {
-    return Number(value).toLocaleString(this._d.lang, { maximumFractionDigits: 1 });
+  get _units() {
+    return displayUnits(this._d.hass);
   }
 
   _crop(id) {
@@ -229,8 +231,8 @@ class MoestuinYearPlan extends HTMLElement {
   _summary(plan) {
     const t = this._t;
     const notes = this._message ? [["warn", this._message]] : [];
-    if (!plan.beds_m2) notes.push(["warn", t.no_beds(this._num(plan.needed_m2))]);
-    else if (plan.scale < 1) notes.push(["warn", t.scaled(Math.round(plan.scale * 100), this._num(plan.needed_m2), this._num(plan.beds_m2))]);
+    if (!plan.beds_m2) notes.push(["warn", t.no_beds(this._units.area(plan.needed_m2))]);
+    else if (plan.scale < 1) notes.push(["warn", t.scaled(Math.round(plan.scale * 100), this._units.area(plan.needed_m2), this._units.area(plan.beds_m2))]);
     if (plan.unplaced.length) notes.push(["warn", t.unplaced(plan.unplaced.join(", "))]);
     if (plan.too_late.length) notes.push(["info", t.too_late(plan.too_late.join(", "))]);
     if (plan.present.length) notes.push(["info", t.present(plan.present.join(", "))]);
@@ -244,7 +246,7 @@ class MoestuinYearPlan extends HTMLElement {
 
   _amount(item) {
     const t = this._t;
-    return item.row_m ? `${t.plants(item.count)} (${t.row(this._num(item.row_m))})` : t.plants(item.count);
+    return item.row_m ? `${t.plants(item.count)} (${t.row(this._units.length(item.row_m * 100))})` : t.plants(item.count);
   }
 
   // Counts the months from now to a month of the plan, negative when it has passed.
@@ -313,7 +315,7 @@ class MoestuinYearPlan extends HTMLElement {
     };
     return `<section class="box"><h3>🧑‍🌾 ${esc(t.beds)}</h3>
       <div class="legend">${["raise", "grow", "pick"].map((k) => `<span><i class="${k}"></i>${esc(t.legend[k])}</span>`).join("")}</div>
-      ${groups.map(({ bed, blocks }) => `<div class="bed"><div class="bed-title"><b>${esc(bed ? bed.name : t.no_bed)}</b>${bed ? `<span class="muted small">${this._num(bed.width / 100)} × ${this._num(bed.length / 100)} m</span>` : ""}</div>
+      ${groups.map(({ bed, blocks }) => `<div class="bed"><div class="bed-title"><b>${esc(bed ? bed.name : t.no_bed)}</b>${bed ? `<span class="muted small">${this._units.bedLength(bed.width)} × ${this._units.bedLength(bed.length)}</span>` : ""}</div>
         ${blocks.length ? `<div class="g-bar letters">${t.letters.map((l) => `<span>${l}</span>`).join("")}</div>${perCrop(blocks).map(row).join("")}` : `<div class="muted small">${esc(t.empty_bed)}</div>`}
       </div>`).join("")}
     </section>`;

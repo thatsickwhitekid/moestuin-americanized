@@ -37,6 +37,7 @@ from .const import (
 from .data import MoestuinConfigEntry, MoestuinData
 from .garden import GardenPlant
 from .texts import MONTHS
+from .units import G_PER_OZ, KG_PER_LB
 from .voice_parser import FERTILIZE, HARVEST, PLANT, SOW, WATER, Item, Parsed, PlantNames, Target, parse, tokenize
 
 _LOGGER = logging.getLogger(__name__)
@@ -120,6 +121,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "of": " ",
         "kg": "{n} kilo",
         "g": "{n} gram",
+        "lb": "{n} lb",
+        "oz": "{n} oz",
         "pieces": "{n} stuks",
         "pieces.one": "{n} stuk",
         "bunches": "{n} bossen",
@@ -170,6 +173,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "kg": "{n} kilos",
         "kg.one": "{n} kilo",
         "g": "{n} grams",
+        "lb": "{n} pounds",
+        "lb.one": "{n} pound",
+        "oz": "{n} ounces",
+        "oz.one": "{n} ounce",
         "pieces": "{n} pieces",
         "pieces.one": "{n} piece",
         "bunches": "{n} bunches",
@@ -240,9 +247,14 @@ def _capital(value: str) -> str:
     return value[:1].upper() + value[1:]
 
 
-def _amount(language: str, amount: float, unit: str) -> str:
+def _amount(language: str, amount: float, unit: str, us: bool = False) -> str:
+    if us and unit == "kg":
+        unit, amount = "lb", amount / KG_PER_LB
+    elif us and unit == "g":
+        unit, amount = "oz", amount / G_PER_OZ
+    amount = round(amount, 2)
     key = f"{unit}.one" if amount == 1 and f"{unit}.one" in TEXTS[language] else unit
-    number = f"{round(amount, 2):.2f}".rstrip("0").rstrip(".")
+    number = f"{amount:.2f}".rstrip("0").rstrip(".")
     return _say(language, key, n=number.replace(".", ",") if language == "nl" else number)
 
 
@@ -457,7 +469,7 @@ class GardenVoice:
         note, amount, unit = item.note, item.amount, item.unit
         if action != ACTION_HARVEST:
             if amount is not None:
-                note = _amount(self.data.language, amount, unit or "pieces")
+                note = _amount(self.data.language, amount, unit or "pieces", self.data.display_units.us)
             amount = unit = None
         # Only fill in a bed; a slip of the tongue should not move a plant.
         bed = bed_id if plant.bed_id is None else None
@@ -475,12 +487,12 @@ class GardenVoice:
         ]
         if len(entries) < 2 or day.year != dt_util.now().year:
             return []
-        return [_say(language, "total", total=_join(language, _totals(entries, language)), plant=_plant_name(plant))]
+        return [_say(language, "total", total=_join(language, _totals(entries, language, self.data.display_units.us)), plant=_plant_name(plant))]
 
     def _describe(self, plant: GardenPlant, item: Item, action: str, language: str) -> str:
         name = _plant_name(plant)
         if item.amount is not None and action not in (LOG_WATER, LOG_FERTILIZE):
-            return _amount(language, item.amount, item.unit or "pieces") + TEXTS[language]["of"] + name
+            return _amount(language, item.amount, item.unit or "pieces", self.data.display_units.us) + TEXTS[language]["of"] + name
         return f"{item.note} {name}" if item.note else name
 
     def _day(self, day: date, today: date, language: str) -> str:
@@ -587,7 +599,7 @@ class GardenVoice:
                 continue
             weighed = [e for e in entries if e.get("amount") is not None]
             if weighed:
-                parts.append(_join(language, _totals(weighed, language)) + TEXTS[language]["of"] + name)
+                parts.append(_join(language, _totals(weighed, language, self.data.display_units.us)) + TEXTS[language]["of"] + name)
             else:
                 parts.append(_say(language, "times", plant=name, n=len(entries)))
         if parts:
@@ -626,8 +638,13 @@ class GardenVoice:
         log_action: str = slots["action"]
         action = next(kind for kind, actions in ASKED_ACTIONS.items() if log_action in actions)
         item = Item(targets, slots["plant"], slots.get("amount"), slots.get("unit"), slots.get("note"))
-        if item.amount is not None and item.unit is None:
-            item.unit = "pieces"
+        if item.amount is not None:
+            if item.unit == "lb":
+                item.unit, item.amount = "kg", item.amount * KG_PER_LB
+            elif item.unit == "oz":
+                item.unit, item.amount = "g", item.amount * G_PER_OZ
+            elif item.unit is None:
+                item.unit = "pieces"
         bed = self.data.garden.find_bed(slots.get("bed"))
         parsed = Parsed(
             actions=[action], items=[item], day=slots.get("date"), bed_id=bed.id if bed else None,
@@ -640,7 +657,7 @@ class GardenVoice:
 PERIOD_WORDS = {"dit", "deze", "jaar", "maand", "week", "seizoen", "vorig", "this", "year", "month", "season", "so", "far", "tot", "nu", "toe"}
 
 
-def _totals(entries: list[dict[str, Any]], language: str) -> list[str]:
+def _totals(entries: list[dict[str, Any]], language: str, us: bool = False) -> list[str]:
     """Add up harvest amounts, with grams and kilos together."""
     totals: dict[str, float] = {}
     for entry in entries:
@@ -649,7 +666,9 @@ def _totals(entries: list[dict[str, Any]], language: str) -> list[str]:
             unit, amount = "kg", amount / 1000
         totals[unit] = totals.get(unit, 0) + amount
     return [
-        _amount(language, amount * 1000, "g") if unit == "kg" and amount < 1 else _amount(language, amount, unit)
+        _amount(language, amount * 1000, "g", us)
+        if unit == "kg" and amount < (KG_PER_LB if us else 1)
+        else _amount(language, amount, unit, us)
         for unit, amount in totals.items()
     ]
 
@@ -673,7 +692,7 @@ class LogIntentHandler(intent.IntentHandler):
             vol.Optional("amount", description="How much was harvested"): vol.All(
                 vol.Coerce(float), vol.Range(min=0)
             ),
-            vol.Optional("unit", description="Unit of the amount"): vol.In(HARVEST_UNITS),
+            vol.Optional("unit", description="Unit of the amount"): vol.In([*HARVEST_UNITS, "lb", "oz"]),
             vol.Optional("date", description="Day it was done, as YYYY-MM-DD, if not today"): cv.date,
             vol.Optional("bed", description="Name of the garden bed"): cv.string,
             vol.Optional("note", description="Anything else worth remembering"): cv.string,

@@ -44,7 +44,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "weather": "Weer: {days}.",
         "day.5": "zaterdag",
         "day.6": "zondag",
-        "rain": "{mm} mm regen",
+        "rain": "{depth} regen",
         "dry": "droog",
         "best_day": "Beste dag om buiten te werken: {day}.",
         "sow_indoors": "Binnen zaaien: {crops}.",
@@ -58,8 +58,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "water_beds": "Water geven: {beds}.",
         "water": "Geef water, het blijft droog en warm.",
         "no_water": "Water geven hoeft niet, er komt regen.",
-        "frost_later": "Later deze week kans op vorst ({temp}°C op {day}). Bescherm: {crops}.",
-        "cold_later": "Koude nacht op komst ({temp}°C op {day}). Bescherm: {crops}.",
+        "frost_later": "Later deze week kans op vorst ({temp}{unit} op {day}). Bescherm: {crops}.",
+        "cold_later": "Koude nacht op komst ({temp}{unit} op {day}). Bescherm: {crops}.",
         "ideas": "Hier kun je nu mee beginnen: {crops}.",
         "quiet": "Een rustig weekend, je hoeft niets te doen.",
         "tip": "Tip: {tip}",
@@ -70,7 +70,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "weather": "Weather: {days}.",
         "day.5": "Saturday",
         "day.6": "Sunday",
-        "rain": "{mm} mm of rain",
+        "rain": "{depth} of rain",
         "dry": "dry",
         "best_day": "Best day to work outside: {day}.",
         "sow_indoors": "Sow indoors: {crops}.",
@@ -84,8 +84,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "water_beds": "Water: {beds}.",
         "water": "Water your garden, it stays dry and warm.",
         "no_water": "No need to water, rain is coming.",
-        "frost_later": "Frost is possible later this week ({temp}°C on {day}). Protect: {crops}.",
-        "cold_later": "A cold night is coming ({temp}°C on {day}). Protect: {crops}.",
+        "frost_later": "Frost is possible later this week ({temp}{unit} on {day}). Protect: {crops}.",
+        "cold_later": "A cold night is coming ({temp}{unit} on {day}). Protect: {crops}.",
         "ideas": "You can start these now: {crops}.",
         "quiet": "A quiet weekend, there is nothing you need to do.",
         "tip": "Tip: {tip}",
@@ -96,7 +96,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "weather": "Météo : {days}.",
         "day.5": "samedi",
         "day.6": "dimanche",
-        "rain": "{mm} mm de pluie",
+        "rain": "{depth} de pluie",
         "dry": "sec",
         "best_day": "Meilleur jour pour jardiner : {day}.",
         "sow_indoors": "À semer à l'intérieur : {crops}.",
@@ -110,8 +110,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "water_beds": "À arroser : {beds}.",
         "water": "Arrosez votre potager, le temps reste sec et chaud.",
         "no_water": "Pas besoin d'arroser, la pluie arrive.",
-        "frost_later": "Risque de gel plus tard dans la semaine ({temp} °C le {day}). Protégez : {crops}.",
-        "cold_later": "Une nuit froide arrive ({temp} °C le {day}). Protégez : {crops}.",
+        "frost_later": "Risque de gel plus tard dans la semaine ({temp} {unit} le {day}). Protégez : {crops}.",
+        "cold_later": "Une nuit froide arrive ({temp} {unit} le {day}). Protégez : {crops}.",
         "ideas": "Vous pouvez commencer maintenant : {crops}.",
         "quiet": "Un week-end calme, vous n'avez rien à faire.",
         "tip": "Conseil : {tip}",
@@ -122,7 +122,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "weather": "Wetter: {days}.",
         "day.5": "Samstag",
         "day.6": "Sonntag",
-        "rain": "{mm} mm Regen",
+        "rain": "{depth} Regen",
         "dry": "trocken",
         "best_day": "Bester Tag für die Gartenarbeit: {day}.",
         "sow_indoors": "Drinnen säen: {crops}.",
@@ -136,8 +136,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "water_beds": "Gießen: {beds}.",
         "water": "Gieß deinen Garten, es bleibt trocken und warm.",
         "no_water": "Gießen ist nicht nötig, es kommt Regen.",
-        "frost_later": "Später in der Woche ist Frost möglich ({temp} °C am {day}). Schütze: {crops}.",
-        "cold_later": "Eine kalte Nacht kommt ({temp} °C am {day}). Schütze: {crops}.",
+        "frost_later": "Später in der Woche ist Frost möglich ({temp} {unit} am {day}). Schütze: {crops}.",
+        "cold_later": "Eine kalte Nacht kommt ({temp} {unit} am {day}). Schütze: {crops}.",
         "ideas": "Damit kannst du jetzt beginnen: {crops}.",
         "quiet": "Ein ruhiges Wochenende, du musst nichts tun.",
         "tip": "Tipp: {tip}",
@@ -279,11 +279,13 @@ def _weather_lines(data: MoestuinData, weekend: list[ForecastDay]) -> list[str]:
     """Describe Saturday and Sunday."""
     language = data.language
     parts = []
+    units = data.display_units
     for day in weekend:
-        temps = "/".join(f"{value:.0f}" for value in (day.low, day.high) if value is not None)
+        temps = "/".join(units.temperature(value, whole=True) for value in (day.low, day.high) if value is not None)
         rain = day.precipitation or 0
-        wet = _t(language, "rain", mm=f"{rain:.0f}") if rain >= 1 else _t(language, "dry")
-        parts.append(" ".join(filter(None, [_t(language, f"day.{day.day.weekday()}"), f"{temps}°C" if temps else "", wet])))
+        wet = _t(language, "rain", depth=units.rain(rain)) if rain >= 1 else _t(language, "dry")
+        label = f"{temps}{units.temperature_unit}" if temps else ""
+        parts.append(" ".join(filter(None, [_t(language, f"day.{day.day.weekday()}"), label, wet])))
     return [_t(language, "weather", days=", ".join(parts))] if parts else []
 
 
@@ -306,8 +308,10 @@ def _cold_lines(data: MoestuinData, not_outside: set[str]) -> list[str]:
                 found.setdefault(location, []).append(plant.name)
         return {location: [_names(names, language)] for location, names in found.items()}
 
+    units = data.display_units
+
     def lines(night: ForecastDay, plants: dict[str, list[str]], in_ground: str) -> list[str]:
-        values = {"temp": f"{night.low:g}", "day": _date(night.day, language)}
+        values = {"temp": units.temperature(night.low), "unit": units.temperature_unit, "day": _date(night.day, language)}
         if OPEN in plants:
             table_text = text if in_ground.startswith("notify.") else _t
             first = table_text(language, in_ground, crops=plants[OPEN][0], **values)
@@ -321,7 +325,10 @@ def _cold_lines(data: MoestuinData, not_outside: set[str]) -> list[str]:
         if plants := at_risk(soon):
             return lines(soon, plants, "notify.frost")
         if soon.day.month in frost_season(data.crops.zone):
-            return [text(language, "notify.frost_general", temp=f"{soon.low:g}", day=_date(soon.day, language))]
+            return [text(
+                language, "notify.frost_general", temp=units.temperature(soon.low),
+                unit=units.temperature_unit, day=_date(soon.day, language),
+            )]
 
     coldest = weather.coldest(FORECAST_DAYS)
     if coldest is None or not (plants := at_risk(coldest)):

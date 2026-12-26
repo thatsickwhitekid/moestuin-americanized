@@ -20,6 +20,8 @@ const FOOD_ICONS = {
   leafy: "spinach", onions: "onion", herbs: "basil", fruit: "strawberry",
 };
 
+import { displayUnits, usesUSUnits } from "./moestuin-units.js";
+
 const TEXTS = {
   en: {
     title: "Welcome to Moestuin!",
@@ -40,7 +42,7 @@ const TEXTS = {
     answers: {
       place: { garden: ["Garden", "in open ground"], raised: ["Raised beds", "with potting soil"], balcony: ["Balcony or patio", "in pots"] },
       size: {
-        garden: { small: ["Small", "2 beds, up to 10 m²"], medium: ["Medium", "4 beds, 10 to 30 m²"], large: ["Large", "6 beds, over 30 m²"] },
+        garden: { small: ["Small", "2 beds, up to {small}"], medium: ["Medium", "4 beds, {small} to {large}"], large: ["Large", "6 beds, over {large}"] },
         raised: { small: ["2 raised beds", "a small start"], medium: ["4 raised beds", "enough for variety"], large: ["6 raised beds", "a serious garden"] },
         balcony: { small: ["4 pots", "a small start"], medium: ["8 pots", "a green balcony"], large: ["12 pots", "as many as possible"] },
       },
@@ -108,7 +110,7 @@ const TEXTS = {
     answers: {
       place: { garden: ["Jardin", "en pleine terre"], raised: ["Bacs", "avec du terreau"], balcony: ["Balcon ou terrasse", "en pots"] },
       size: {
-        garden: { small: ["Petit", "2 planches, jusqu'à 10 m²"], medium: ["Moyen", "4 planches, 10 à 30 m²"], large: ["Grand", "6 planches, plus de 30 m²"] },
+        garden: { small: ["Petit", "2 planches, jusqu'à {small}"], medium: ["Moyen", "4 planches, {small} à {large}"], large: ["Grand", "6 planches, plus de {large}"] },
         raised: { small: ["2 bacs", "un petit début"], medium: ["4 bacs", "de quoi varier"], large: ["6 bacs", "un vrai potager"] },
         balcony: { small: ["4 pots", "un petit début"], medium: ["8 pots", "un balcon vert"], large: ["12 pots", "le plus possible"] },
       },
@@ -176,7 +178,7 @@ const TEXTS = {
     answers: {
       place: { garden: ["Garten", "im Freiland"], raised: ["Hochbeete", "mit Pflanzerde"], balcony: ["Balkon oder Terrasse", "in Töpfen"] },
       size: {
-        garden: { small: ["Klein", "2 Beete, bis 10 m²"], medium: ["Mittel", "4 Beete, 10 bis 30 m²"], large: ["Groß", "6 Beete, über 30 m²"] },
+        garden: { small: ["Klein", "2 Beete, bis {small}"], medium: ["Mittel", "4 Beete, {small} bis {large}"], large: ["Groß", "6 Beete, über {large}"] },
         raised: { small: ["2 Hochbeete", "ein kleiner Anfang"], medium: ["4 Hochbeete", "genug für Abwechslung"], large: ["6 Hochbeete", "ein richtiger Garten"] },
         balcony: { small: ["4 Töpfe", "ein kleiner Anfang"], medium: ["8 Töpfe", "ein grüner Balkon"], large: ["12 Töpfe", "so viel wie möglich"] },
       },
@@ -258,9 +260,10 @@ class MoestuinWizard extends HTMLElement {
   set hass(hass) {
     const language = this._lang;
     const first = !this._hass;
+    const unitsChanged = usesUSUnits(hass) !== usesUSUnits(this._hass);
     this._hass = hass;
     this.toggleAttribute("dark", Boolean(hass.themes?.darkMode));
-    if (first || language !== this._lang) this._render();
+    if (first || language !== this._lang || unitsChanged) this._render();
   }
 
   get _lang() {
@@ -365,6 +368,8 @@ class MoestuinWizard extends HTMLElement {
     const index = steps.indexOf(step);
     const question = step === "size" ? t.questions.size[place] : t.questions[step];
     const labels = step === "size" ? t.answers.size[place] : t.answers[step];
+    const { area } = displayUnits(this._hass);
+    const formatHint = (hint) => hint?.replace("{small}", area(10)).replace("{large}", area(30));
     const options = step === "foods"
       ? `<div class="options foods">${FOODS.map((food) => {
           const on = this._answers.foods.includes(food);
@@ -375,7 +380,7 @@ class MoestuinWizard extends HTMLElement {
           const on = this._answers[step] === key;
           return `<button class="option ${on ? "on" : ""}" data-answer="${key}" aria-pressed="${on}">
             <span class="round"><ha-icon icon="${ANSWER_ICONS[step][key]}"></ha-icon></span>
-            <span><b>${esc(name)}</b><small>${esc(hint)}</small></span></button>`;
+            <span><b>${esc(name)}</b><small>${esc(formatHint(hint))}</small></span></button>`;
         }).join("")}</div>`;
     return `
       ${index === 0 ? `<div class="welcome"><img src="${ICONS}/sprout.svg" alt=""><div><h1>${esc(t.title)}</h1><p>${esc(t.intro)}</p></div></div>` : ""}

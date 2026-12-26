@@ -67,17 +67,17 @@ def garden_messages(data: MoestuinData, now: datetime) -> list[str]:
         if risky and (info["frost"] or not weekly):
             day = datetime.fromisoformat(info["date"]).date()
             on_day = day_text(day, language)
-            temp = f"{info['lowest_temperature']:g}"
+            units = data.display_units
+            values = {"temp": units.temperature(info["lowest_temperature"]), "unit": units.temperature_unit, "day": on_day}
             if info["plants_at_risk"]:
                 kind = "frost" if info["frost"] else "cold"
                 if info["open_ground_at_risk"]:
-                    first = text(language, f"notify.{kind}", temp=temp, day=on_day,
-                                 crops=", ".join(info["open_ground_at_risk"]))
+                    first = text(language, f"notify.{kind}", crops=", ".join(info["open_ground_at_risk"]), **values)
                 else:
-                    first = place_text(language, kind, temp=temp, day=on_day)
+                    first = place_text(language, kind, **values)
                 messages.append(" ".join([first, *info["advice"]]))
             else:
-                messages.append(text(language, "notify.frost_general", temp=temp, day=on_day))
+                messages.append(text(language, "notify.frost_general", **values))
 
     if data.option(CONF_NOTIFY_WATER, True) and data.garden.outside(now.date()):
         if data.garden.beds:

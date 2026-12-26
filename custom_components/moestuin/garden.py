@@ -38,6 +38,7 @@ from .crops import Crop, CropDatabase, Variety
 from .locations import OPEN, place_months
 from .seeds import Seed
 from .texts import month_ranges, text
+from .units import DisplayUnits
 
 STORAGE_VERSION = 1
 STORAGE_KEY = f"{DOMAIN}.garden"
@@ -254,7 +255,7 @@ class GardenPlant:
         value = self.details.get("min_temp_c")
         return float(value) if isinstance(value, (int, float)) else None
 
-    def describe(self, language: str, location: str = OPEN) -> str:
+    def describe(self, language: str, location: str = OPEN, *, units: DisplayUnits = DisplayUnits()) -> str:
         """Return a readable description for the to-do list and the dashboard."""
         lines: list[str] = []
         for key in DETAIL_FIELDS:
@@ -263,20 +264,21 @@ class GardenPlant:
                 label = text(language, f"label.{key}")
                 lines.append(f"{label}: {text(language, f'{key}.{value}')}")
         if self.min_temp_c is not None:
-            lines.append(f"{text(language, 'label.min_temp')}: {self.min_temp_c:g}°C")
+            lines.append(f"{text(language, 'label.min_temp')}: {units.temperature(self.min_temp_c)}{units.temperature_unit}")
         if litres := self.details.get("water_l_m2_week"):
-            lines.append(f"{text(language, 'label.water_amount')}: {text(language, 'water_amount').format(litres=litres)}")
+            water = text(language, "water_amount.us", depth=units.rain(litres)) if units.us else text(language, "water_amount", litres=litres)
+            lines.append(f"{text(language, 'label.water_amount')}: {water}")
         if (germ := self.details.get("germination_min_c")) is not None:
-            lines.append(f"{text(language, 'label.germination')}: {germ}°C")
+            lines.append(f"{text(language, 'label.germination')}: {units.temperature(germ)}{units.temperature_unit}")
         if spacing := self.details.get("spacing_cm"):
-            lines.append(f"{text(language, 'label.spacing')}: {spacing} cm")
+            lines.append(f"{text(language, 'label.spacing')}: {units.spacing(spacing)}")
         if rows := self.details.get("row_spacing_cm"):
-            lines.append(f"{text(language, 'label.row_spacing')}: {rows} cm")
+            lines.append(f"{text(language, 'label.row_spacing')}: {units.spacing(rows)}")
         for action, months in self.months(location).items():
             if months:
                 lines.append(f"{text(language, action)}: {month_ranges(months, language)}")
         for key, tip in self.tips(language).items():
-            lines.append(f"{text(language, f'tip.{key}')}: {tip}")
+            lines.append(f"{text(language, f'tip.{key}')}: {units.tip(tip)}")
         if self.photo_page:
             lines.append(f"{text(language, 'label.photo')}: {self.photo_page}")
         if self.source == "ai":

@@ -14,6 +14,8 @@ const GROUPS = {
   herb: "oregano", flower: "sunflower", vegetable: "carrot", tomato: "tomato", potato: "potato", fruit: "grape", field: "wheat",
 };
 
+import { displayUnits, usesUSUnits } from "./moestuin-units.js";
+
 const TEXTS = {
   en: {
     intro: (n) => `Search ${n.toLocaleString("en")} plants and varieties.`,
@@ -45,7 +47,7 @@ const TEXTS = {
     levels: { low: "low", medium: "medium", high: "high", light: "light", heavy: "heavy" },
     soils: { rich: "rich in humus", loose: "loose and stone-free", well_drained: "well drained", any: "any garden soil" },
     days: (n) => `about ${n} days`,
-    week: "l/m² per week",
+    week: "per week",
     grow: "Growing info",
     kitchen: "In the kitchen",
     tips: { thinning: "Sowing and thinning", water: "Watering", fertilizer: "Feeding", care: "Extra attention", taste: "Taste", cooking: "Cooking", dishes: "Dishes", flower: "Eating the flowers" },
@@ -104,7 +106,7 @@ const TEXTS = {
     levels: { low: "peu", medium: "moyen", high: "beaucoup", light: "peu", heavy: "beaucoup" },
     soils: { rich: "riche en humus", loose: "meuble et sans cailloux", well_drained: "bien drainé", any: "toute terre de jardin" },
     days: (n) => `environ ${n} jours`,
-    week: "l/m² par semaine",
+    week: "par semaine",
     grow: "Conseils de culture",
     kitchen: "En cuisine",
     tips: { thinning: "Semis et éclaircissage", water: "Arrosage", fertilizer: "Fertilisation", care: "À surveiller", taste: "Goût", cooking: "Préparation", dishes: "Plats", flower: "Manger les fleurs" },
@@ -163,7 +165,7 @@ const TEXTS = {
     levels: { low: "wenig", medium: "mittel", high: "viel", light: "wenig", heavy: "viel" },
     soils: { rich: "humusreich", loose: "locker und steinfrei", well_drained: "durchlässig", any: "jeder Gartenboden" },
     days: (n) => `etwa ${n} Tage`,
-    week: "l/m² pro Woche",
+    week: "pro Woche",
     grow: "Anbautipps",
     kitchen: "In der Küche",
     tips: { thinning: "Säen und ausdünnen", water: "Gießen", fertilizer: "Düngen", care: "Besonders beachten", taste: "Geschmack", cooking: "Zubereitung", dishes: "Gerichte", flower: "Blüten essen" },
@@ -216,9 +218,11 @@ class MoestuinGuide extends HTMLElement {
   set context(context) {
     const first = !this._context;
     const changed = !first && context.language !== this._context.language;
+    const unitsChanged = !first && usesUSUnits(context.hass) !== usesUSUnits(this._context.hass);
     this._context = context;
     this.toggleAttribute("dark", context.dark);
     if (first || changed) this._load();
+    else if (unitsChanged && this._plant) this._renderPlant();
   }
 
   get context() {
@@ -386,21 +390,22 @@ class MoestuinGuide extends HTMLElement {
 
   _renderPlant() {
     const t = this._t;
+    const units = displayUnits(this._context.hass);
     const p = this._plant;
     const now = new Date().getMonth() + 1;
     const tuber = p.plant_out.length && !p.sow_indoors.length && !p.sow_outdoors.length;
     const facts = [
       [t.facts.sun, t.suns[p.sun]],
-      [t.facts.water, `${t.levels[p.water]}, ±${p.water_l_m2_week} ${t.week}`],
+      [t.facts.water, `${t.levels[p.water]}, ±${units.watering(p.water_l_m2_week)} ${t.week}`],
       [t.facts.feeding, t.levels[p.feeding]],
       [t.facts.soil, t.soils[p.soil]],
-      [tuber ? t.facts.soil_temp : t.facts.germ, p.germination_min_c === null || p.germination_min_c === undefined ? null : `${p.germination_min_c} °C`],
-      [t.facts.min, `${p.min_temp_c} °C`],
-      [t.facts.row, `${p.spacing_cm} cm`],
-      [t.facts.rows, p.row_spacing_cm ? `${p.row_spacing_cm} cm` : null],
+      [tuber ? t.facts.soil_temp : t.facts.germ, p.germination_min_c === null || p.germination_min_c === undefined ? null : units.temperature(p.germination_min_c)],
+      [t.facts.min, units.temperature(p.min_temp_c)],
+      [t.facts.row, units.spacing(p.spacing_cm)],
+      [t.facts.rows, p.row_spacing_cm ? units.spacing(p.row_spacing_cm) : null],
       [t.facts.days, p.days_to_harvest ? t.days(p.days_to_harvest) : null],
     ].filter(([, value]) => value);
-    const tips = (keys) => keys.filter((k) => p.tips[k]).map((k) => `<h4>${esc(t.tips[k])}</h4><p>${esc(p.tips[k])}</p>`).join("");
+    const tips = (keys) => keys.filter((k) => p.tips[k]).map((k) => `<h4>${esc(t.tips[k])}</h4><p>${esc(units.tip(p.tips[k]))}</p>`).join("");
     const rows = Object.keys(ACTIONS).filter((a) => p[a]?.length);
     const neighbours = (list, label, cls) =>
       list.length ? `<div class="nb"><h4>${esc(label)}</h4>${list.map((o) => `<button class="chip ${cls}" data-plant="${esc(o.id)}">${esc(o.name)}</button>`).join("")}</div>` : "";
