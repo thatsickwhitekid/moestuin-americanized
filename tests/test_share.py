@@ -27,7 +27,7 @@ def test_payload_has_only_plant_data() -> None:
     assert set(payload) == {"name", "language", "details", "version"}
     assert payload["name"] == "Arracacha"
     assert "notes" not in payload["details"] and "latitude" not in payload["details"]
-    assert payload["details"]["harvest"] == ["11"]
+    assert "harvest" not in payload["details"] and "plant_out" not in payload["details"]
 
 
 async def test_shared_when_turned_on(hass: HomeAssistant, entry, no_wikipedia) -> None:

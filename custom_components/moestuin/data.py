@@ -12,7 +12,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .ai import async_ai_details, async_find_photo, photo_candidates, wikipedia_title
-from .climate import TEMPERATE
 from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_SHARE_PLANTS,
@@ -99,8 +98,8 @@ class MoestuinData:
                 title = details.pop("wikipedia_title", title)
                 details.pop("name", None)
                 plant.details = details
-                # The shared list is for the lowlands; months from another climate would spoil it.
-                if self.option(CONF_SHARE_PLANTS, False) and self.crops.zone == TEMPERATE:
+                # The share payload omits calendar months specific to this garden.
+                if self.option(CONF_SHARE_PLANTS, False):
                     hass.async_create_background_task(
                         async_share_plant(hass, name, language, details, hass.data.get(f"{DOMAIN}_version", "")),
                         f"{DOMAIN} share plant",

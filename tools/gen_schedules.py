@@ -39,15 +39,17 @@ def build(language: str) -> str:
         (ROOT / "custom_components" / "moestuin" / "translations" / f"{language}.json").read_text(encoding="utf-8")
     )["selector"]["climate"]["options"]
     title, crop_label, note = TITLES[language]
-    rows = [crop for crop in crops.crops if crop.sow_outdoors or crop.plant_out]
-    rows.sort(key=lambda crop: crop.name(language).casefold())
-    lines = [f"# {title}", "", note]
+    rows = [(crop, crops.region_months(crop.id)) for crop in crops.crops]
+    rows.sort(key=lambda row: row[0].name(language).casefold())
+    lines = [f"# {title}", "", note, "", "[U.S. planting calendar sources](us.md)"]
     for zone in ZONES:
         lines += ["", f"## {names[zone]}", ""]
         lines.append(f"| {crop_label} | " + " | ".join(text(language, action) for action in ACTIONS) + " |")
         lines.append("|---" * (len(ACTIONS) + 1) + "|")
-        for crop in rows:
-            months = crops.region_months(crop.id)[zone]
+        for crop, calendar in rows:
+            months = calendar[zone]
+            if not (months["sow_outdoors"] or months["plant_out"]):
+                continue
             cells = [month_ranges(months[action], language) if months[action] else "" for action in ACTIONS]
             lines.append(f"| {crop.name(language)} | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"

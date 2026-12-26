@@ -41,8 +41,6 @@ def test_every_entry_is_complete(db: CropDatabase, language: str) -> None:
             if field != "kind":
                 assert plant[field] in allowed, (item["id"], field)
         assert plant["latin"], item["id"]
-        assert plant["harvest"], item["id"]
-        assert plant["sow_indoors"] or plant["sow_outdoors"] or plant["plant_out"], item["id"]
         assert all(1 <= month <= 12 for action in ACTIONS for month in plant[action]), item["id"]
         assert plant["row_spacing_cm"] >= plant["spacing_cm"] > 0, item["id"]
         assert plant["water_l_m2_week"] > 0, item["id"]
@@ -96,9 +94,9 @@ def test_varieties_from_the_seed_shop(db: CropDatabase) -> None:
 def test_main_list_stays_short(db: CropDatabase) -> None:
     """Encyclopedia plants stay out of this month, unless they grow in the garden."""
     assert len(db) == len(db.crops) < len(db.all_crops)
-    assert "cornflower" not in {crop.id for crop in db.crops}
-    assert "cornflower" not in {crop.id for crop in db.for_month(4)["sow_outdoors"]}
-    assert "cornflower" in {crop.id for crop in db.for_month(4, ["cornflower"])["sow_outdoors"]}
+    assert "lima_bean" not in {crop.id for crop in db.crops}
+    assert "lima_bean" not in {crop.id for crop in db.for_month(5)["plant_out"]}
+    assert "lima_bean" in {crop.id for crop in db.for_month(5, ["lima_bean"])["plant_out"]}
 
 
 @pytest.mark.parametrize(
@@ -137,9 +135,7 @@ async def test_add_from_encyclopedia(hass: HomeAssistant, entry, aioclient_mock)
     plant = hass.states.get("sensor.moestuin_my_garden").attributes["plants"][0]
     assert plant["name"] == "Vlier" and plant["source"] == "database" and plant["icon"] == "elder"
     assert "giftig" in plant["tips"]["caution"]
-    month = hass.states.get("sensor.moestuin_harvest_this_month")
-    if month:
-        assert "Vlier" in month.attributes["in_my_garden"]
+    assert not any(plant["months"].values())  # no U.S. window is inferred for unsupported species
 
 
 async def test_variety_keeps_its_details_after_restart(hass: HomeAssistant, entry) -> None:

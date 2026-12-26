@@ -126,21 +126,21 @@ def test_guide(language: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("language", "cool", "mild"),
+    ("language", "local"),
     [
-        ("fr", "à partir du début juin", "à partir de la mi-avril"),
-        ("de", "ab Anfang Juni", "ab Mitte April"),
+        ("fr", "après les dernières gelées printanières locales"),
+        ("de", "nach dem örtlichen letzten Frühlingsfrost"),
     ],
 )
-def test_frost_dates(language: str, cool: str, mild: str) -> None:
-    """The frost date in the advice follows the climate in French and German too."""
+def test_frost_dates(language: str, local: str) -> None:
+    """Advice refers to the local frost date in French and German too."""
     count = 0
-    for zone, wanted in ((COOL, cool), (MILD, mild)):
+    for zone in (COOL, MILD):
         db = CropDatabase.load(zone=zone, language=language)
         for item in (*db.crops, *db.varieties):
             for tip in item.tips.values():
                 assert "mi-mai" not in tip[language] and "Mitte Mai" not in tip[language], item.id
-                count += wanted in tip[language]
+                count += local in tip[language]
     assert count > 4
 
 

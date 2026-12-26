@@ -15,12 +15,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .ai import CHOICES
-from .const import ACTIONS, SHARE_URL
+from .const import SHARE_URL
 
 _LOGGER = logging.getLogger(__name__)
 
-# The only detail fields that are ever sent.
-SHARED_FIELDS = (*CHOICES, "min_temp_c", "spacing_cm", *ACTIONS)
+# The only detail fields that are sent; gardening months are specific to the local climate.
+SHARED_FIELDS = (*CHOICES, "min_temp_c", "spacing_cm")
 
 
 def share_payload(name: str, language: str, details: dict[str, Any], version: str) -> dict[str, Any]:

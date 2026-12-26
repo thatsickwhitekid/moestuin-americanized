@@ -37,9 +37,9 @@ def test_outdoor_months() -> None:
     """From sowing or planting out up to the last harvest, also across the new year."""
     crops = CropDatabase.load()
     assert _crop_months(crops.get("basil")) == {5, 6, 7, 8, 9}
-    assert _crop_months(crops.get("courgette")) == {5, 6, 7, 8, 9, 10}
+    assert _crop_months(crops.get("courgette")) == {5, 6, 7, 8, 9}
     assert 12 in _crop_months(crops.get("garlic")) and 8 not in _crop_months(crops.get("garlic"))
-    assert 12 in _crop_months(crops.get("kale"))
+    assert 12 not in _crop_months(crops.get("kale"))
     # Sprouts are grown indoors: never outside.
     assert _crop_months(crops.get("alfalfa")) == set()
 
@@ -106,8 +106,13 @@ async def test_no_cover_tip_in_winter(hass: HomeAssistant, december, entry) -> N
     [{"forecast": make_forecast([-8, -9, -6, -2, 1, 1], [0] * 6, [0] * 6, DECEMBER)}],
 )
 async def test_hardy_plant_outside_in_winter(hass: HomeAssistant, december, entry) -> None:
-    """A bay laurel stands outside all year and gets a warning in severe frost."""
+    """A bay laurel explicitly put outside gets a warning despite having no local calendar."""
     await _add(hass, "Laurier", "Basilicum")
+    garden = entry.runtime_data.garden
+    laurel = garden.find("Laurier")
+    laurel.add_log("plant_out", DECEMBER.date())
+    await garden.async_update(laurel)
+    await hass.async_block_till_done()
     state = hass.states.get(FROST)
     assert state.state == "on"
     assert state.attributes["plants_at_risk"] == ["Laurier"]

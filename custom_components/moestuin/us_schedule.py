@@ -281,6 +281,9 @@ def _planting_months(
         harvest: set[date] = set()
         if group == "garlic" and grow_from:
             harvest.update(_month_days((5, 6) if region == DESERT else (6, 7)))
+        elif crop_id == "strawberry" and frost and grow_from:
+            # A June-bearing, established plant, not a harvest from this year's transplants.
+            harvest.update(_days(frost[0] + timedelta(weeks=4), min(frost[0] + timedelta(weeks=9), frost[1])))
         elif rule.days:
             for action, maturity in ((ACTION_PLANT_OUT, transplant_days), (ACTION_SOW_OUTDOORS, direct_days)):
                 for start in dates_by_action.get(action, ()):

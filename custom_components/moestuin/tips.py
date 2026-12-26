@@ -22,7 +22,7 @@ class Tips:
     @classmethod
     def load(cls, path: Path = TIPS_FILE, language: str | None = None) -> Tips:
         """Load the tips from disk. Blocking: run it in the executor."""
-        raw = load_data(path, Translations.load(language) if language else None)
+        raw = load_data(path, Translations.load(language) if language and path != TIPS_FILE else None)
         return cls({int(m): tips for m, tips in raw["monthly"].items()}, raw["general"])
 
     def for_month(self, month: int, language: str, zone: str = TEMPERATE) -> list[str]:

@@ -21,14 +21,12 @@ def db_fixture() -> CropDatabase:
 
 
 def test_database_is_complete(db: CropDatabase) -> None:
-    """Every crop has names, valid fields and at least one action."""
+    """Every crop has names and valid fields, even without a supported schedule."""
     assert len(db) >= 40
     for crop in db.crops:
         assert crop.name("nl") and crop.name("en")
         for field, allowed in VALID.items():
             assert getattr(crop, field) in allowed, (crop.id, field)
-        assert crop.harvest, crop.id
-        assert crop.sow_indoors or crop.sow_outdoors or crop.plant_out, crop.id
         for action in ACTIONS:
             assert all(1 <= month <= 12 for month in crop.months(action)), crop.id
 
@@ -43,7 +41,8 @@ def test_for_month(db: CropDatabase) -> None:
     may = db.for_month(5)
     assert "tomato" in {crop.id for crop in may["plant_out"]}
     january = db.for_month(1)
-    assert "kale" in {crop.id for crop in january["harvest"]}
+    assert "onion_seed" in {crop.id for crop in january["sow_indoors"]}
+    assert "kale" not in {crop.id for crop in january["harvest"]}
     with pytest.raises(ValueError):
         db.for_month(13)
 

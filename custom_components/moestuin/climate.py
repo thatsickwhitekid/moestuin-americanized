@@ -127,7 +127,7 @@ AMERICAN_PLACES: Final[tuple[tuple[str, float, float, str, int], ...]] = (
 MAX_DISTANCE_AMERICA_KM: Final = 500
 CLIMB_M: Final = 600
 HIGHER: Final = {
-    HAWAII: COOL, TROPICAL: MILD, DESERT: MILD, PACIFIC_SOUTH: MILD, WARM: MILD,
+    HAWAII: HAWAII, TROPICAL: MILD, DESERT: MILD, PACIFIC_SOUTH: MILD, WARM: MILD,
     MILD: CONTINENTAL, TEMPERATE: COOL, CONTINENTAL: COOL, COOL: NORDIC, NORDIC: NORDIC,
 }
 NEAR_HOME_KM: Final = 10
@@ -302,16 +302,36 @@ _FROST_TEXT: Final = {
     "fr": (r"\baprès la mi-mai\b", "après les dernières gelées printanières locales", "pendant les mois de plantation locaux"),
     "de": (r"\b(?:erst )?nach Mitte Mai\b", "nach dem örtlichen letzten Frühlingsfrost", "während der örtlichen Pflanzmonate"),
 }
+_TIP_MONTHS: Final = {
+    "nl": r"januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december",
+    "en": r"January|February|March|April|May|June|July|August|September|October|November|December",
+    "fr": r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre",
+    "de": r"Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember",
+}
+_LOCAL_TIP: Final = {
+    "nl": "Raadpleeg de plaatselijke plantkalender.",
+    "en": "Check the local planting calendar.",
+    "fr": "Consultez le calendrier de plantation local.",
+    "de": "Beachte den örtlichen Pflanzkalender.",
+}
+
+
+def _local_tip(key: str, language: str, value: str, zone: str) -> str:
+    if language not in _FROST_TEXT:
+        return value
+    expression, frost, table = _FROST_TEXT[language]
+    value = re.sub(expression, table if zone in TURNED_AROUND else frost, value)
+    if key not in {"care", "fertilizer", "thinning", "water"}:
+        return value
+    # Preserve cultivation advice, but don't publish month claims for the source garden.
+    sentences = re.split(r"(?<=[.!?])\s+", value)
+    return " ".join(s for s in sentences if not re.search(rf"\b(?:{_TIP_MONTHS[language]})\b", s)) or _LOCAL_TIP[language]
 
 
 def adapt_tips(tips: dict[str, dict[str, str]], zone: str, crop_id: str | None = None) -> dict[str, dict[str, str]]:
-    """Remove the source garden's fixed mid-May frost assumption."""
+    """Remove the source garden's fixed month assumptions from cultivation advice."""
     return {
-        key: {
-            language: re.sub(_FROST_TEXT[language][0], _FROST_TEXT[language][2 if zone in TURNED_AROUND else 1], value)
-            if language in _FROST_TEXT else value
-            for language, value in texts.items()
-        }
+        key: {language: _local_tip(key, language, value, zone) for language, value in texts.items()}
         for key, texts in tips.items()
     }
 

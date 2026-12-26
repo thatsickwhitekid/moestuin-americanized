@@ -68,10 +68,9 @@ def test_calendar_per_place() -> None:
     assert _months("tomato", "greenhouse")["harvest"] == [6, 7, 8, 9, 10]
     for place in ("cold_frame", "pot"):
         assert _months("tomato", place) == _months("tomato", "open")
-    assert _months("lettuce", "cold_frame")["sow_outdoors"] == [2, 3, 4, 5, 6, 7, 8, 9]
+    assert _months("lettuce", "cold_frame")["sow_outdoors"] == [3, 4, 5, 7, 8, 9]
     assert _months("lettuce", "cold_frame")["harvest"][-1] == 11
-    # Harvest across the new year keeps its months.
-    assert _months("kale", "greenhouse")["harvest"] == _months("kale", "open")["harvest"]
+    assert _months("kale", "greenhouse")["harvest"][0] < _months("kale", "open")["harvest"][0]
 
 
 def test_all_crops_stay_sensible() -> None:
