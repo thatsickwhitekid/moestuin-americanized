@@ -8,7 +8,7 @@ from pathlib import Path
 from .climate import TEMPERATE, ZONES
 from .i18n import Translations, load_data, pick
 
-TIPS_FILE = Path(__file__).parent / "data" / "tips.json"
+TIPS_FILE = Path(__file__).parent / "data" / "us_tips.json"
 
 
 class Tips:

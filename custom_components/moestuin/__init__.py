@@ -17,7 +17,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .climate import garden_zone
+from .climate import garden_climate
 from .const import (
     ATTR_ACTION,
     ATTR_LOG,
@@ -387,9 +387,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: MoestuinConfigEntry) -> bool:
     """Set up Moestuin from a config entry."""
     language = ui_language(entry.options.get(CONF_LANGUAGE, entry.data.get(CONF_LANGUAGE)))
-    crops = await hass.async_add_executor_job(
-        partial(CropDatabase.load, zone=garden_zone(hass, entry), language=language)
-    )
+    climate = await hass.async_add_executor_job(garden_climate, hass, entry)
+    crops = await hass.async_add_executor_job(partial(CropDatabase.load, climate=climate, language=language))
     tips = await hass.async_add_executor_job(partial(Tips.load, language=language))
     shop = await hass.async_add_executor_job(Shop.load)
     pests = await hass.async_add_executor_job(partial(Pests.load, language=language, zone=crops.zone))

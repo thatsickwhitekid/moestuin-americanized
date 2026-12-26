@@ -1,0 +1,29 @@
+{
+  "monthly": {},
+  "general": [
+    {
+      "en": "Check your local forecast and soil temperature before planting warm-season crops, even if the planting calendar lists this month.",
+      "nl": "Controleer het plaatselijke weerbericht en de bodemtemperatuur voordat je warmteminnende gewassen buiten plant, ook als deze maand in de kalender staat.",
+      "fr": "Consultez les prévisions locales et vérifiez la température du sol avant de planter les cultures de chaleur, même si le calendrier indique ce mois.",
+      "de": "Prüfe vor dem Pflanzen wärmeliebender Kulturen die örtliche Wettervorhersage und die Bodentemperatur, auch wenn der Kalender diesen Monat anzeigt."
+    },
+    {
+      "en": "Acclimate indoor seedlings to sunlight and wind gradually before transplanting them.",
+      "nl": "Laat binnen opgekweekte zaailingen geleidelijk wennen aan zon en wind voordat je ze buiten uitplant.",
+      "fr": "Habituez progressivement les semis élevés à l’intérieur au soleil et au vent avant de les repiquer dehors.",
+      "de": "Gewöhne im Haus vorgezogene Sämlinge vor dem Auspflanzen schrittweise an Sonne und Wind."
+    },
+    {
+      "en": "Check your county Cooperative Extension guide for planting dates and varieties suited to your area.",
+      "nl": "Raadpleeg de plaatselijke Amerikaanse voorlichtingsdienst (Cooperative Extension) voor plantdata en geschikte rassen.",
+      "fr": "Consultez le guide local de la Cooperative Extension pour connaître les dates de plantation et les variétés adaptées.",
+      "de": "Im örtlichen Ratgeber der Cooperative Extension findest du Pflanztermine und geeignete Sorten."
+    },
+    {
+      "en": "USDA hardiness zones describe winter cold for perennials. Use local frost dates and growing conditions to plan annual vegetables.",
+      "nl": "USDA-zones beschrijven winterkou voor vaste planten. Gebruik plaatselijke vorstdata en teeltomstandigheden voor eenjarige groenten.",
+      "fr": "Les zones USDA décrivent le froid hivernal pour les vivaces. Pour les légumes annuels, tenez compte des dates de gel et des conditions locales.",
+      "de": "USDA-Zonen beschreiben die Winterkälte für mehrjährige Pflanzen. Plane einjähriges Gemüse nach örtlichen Frostterminen und Anbaubedingungen."
+    }
+  ]
+}

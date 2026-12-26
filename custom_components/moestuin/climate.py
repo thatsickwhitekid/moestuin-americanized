@@ -1,44 +1,41 @@
-"""Climate zones: adapt the sowing calendar to where the garden is.
-
-The built-in calendars are made for the lowlands around the North Sea (Netherlands and
-Belgium). This module moves them for the rest of Europe and for North America.
-The zone follows from the garden's location and height, or the user picks one.
-
-All rules are cautious rules of thumb in whole months. The main sources are the planting
-out dates of the RHS (June in north-east England, Scotland and Northern Ireland, May in
-the rest of England and Wales) and the usual French advice (mid-April around the
-Mediterranean, May along the Atlantic coast and in the north, June above 600 m).
-The far north follows the Norwegian Horticultural Society and the planting dates of the
-universities of Minnesota and Vermont. Where winter hardly freezes, the seasons are turned
-around: those calendars are in data/calendars.json, see tools/gen_calendars.py.
-Zones of North American places follow from the average last frost there.
-"""
+"""U.S. planting regions, local frost options, and seasonal advice."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from functools import cache
+import gzip
 import json
-from math import asin, cos, radians, sin, sqrt
+from math import asin, cos, isfinite, radians, sin, sqrt
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Final
 
 from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
 
-from .const import (
-    ACTION_HARVEST,
-    ACTION_PLANT_OUT,
-    ACTION_SOW_INDOORS,
-    ACTION_SOW_OUTDOORS,
-    ACTIONS,
-    FERTILIZE_MONTHS,
-    FROST_SEASON_MONTHS,
-    SOW_SEASON_MONTHS,
-    WATER_SEASON_MONTHS,
+from .const import ACTIONS, FERTILIZE_MONTHS, FROST_SEASON_MONTHS, SOW_SEASON_MONTHS, WATER_SEASON_MONTHS
+from .us_schedule import (
+    CONTINENTAL as CONTINENTAL,
+    COOL as COOL,
+    DEFAULT_REGION as DEFAULT_REGION,
+    DESERT as DESERT,
+    HAWAII as HAWAII,
+    MILD as MILD,
+    NORDIC as NORDIC,
+    PACIFIC_SOUTH as PACIFIC_SOUTH,
+    REGIONAL_FROSTS as REGIONAL_FROSTS,
+    TEMPERATE as TEMPERATE,
+    TROPICAL as TROPICAL,
+    TURNED_AROUND as TURNED_AROUND,
+    USDA_ZONES as USDA_ZONES,
+    WARM as WARM,
+    ZONES as ZONES,
+    PlantingClimate as PlantingClimate,
+    parse_frost_date as parse_frost_date,
+    planting_months,
+    valid_frost_dates as valid_frost_dates,
 )
-from .locations import month_runs
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -47,123 +44,35 @@ if TYPE_CHECKING:
     from .crops import Crop, Variety
 
 CONF_CLIMATE: Final = "climate"
+CONF_USDA_ZONE: Final = "usda_zone"
+CONF_LAST_SPRING_FROST: Final = "last_spring_frost"
+CONF_FIRST_FALL_FROST: Final = "first_fall_frost"
 AUTO: Final = "auto"
-TEMPERATE: Final = "temperate"  # North Sea and Atlantic lowlands: the calendars as they are
-MILD: Final = "mild"  # around the Mediterranean, the inland south-east of the USA
-WARM: Final = "warm"  # hardly any frost, hot summers: the far south of Europe, Gulf coast, California
-TROPICAL: Final = "tropical"  # no frost at all: south Florida, Hawaii
-CONTINENTAL: Final = "continental"  # Central Europe: cold winters, warm summers
-COOL: Final = "cool"  # Scotland, southern Scandinavia, Atlantic Canada and high ground
-NORDIC: Final = "nordic"  # a short summer: the far north, the Canadian prairies, Alaska
-ZONES: Final = [TEMPERATE, CONTINENTAL, COOL, NORDIC, MILD, WARM, TROPICAL]
-# Here the cool season is the growing season; the months are in data/calendars.json.
-TURNED_AROUND: Final = (WARM, TROPICAL)
-CALENDARS_FILE: Final = Path(__file__).parent / "data" / "calendars.json"
 
-# From this height the season is a month shorter than in the lowlands around it.
-HIGH_GROUND_M: Final = 600
-# On the British Isles it cools down sooner on the way up.
-HIGH_GROUND_ISLES_M: Final = 250
-# From this height it is also short around the Mediterranean.
-MOUNTAIN_M: Final = 1000
-
-# Places with a known zone; a garden gets the zone of the nearest one.
-PLACES: Final[tuple[tuple[str, float, float, str], ...]] = (
-    # Netherlands, Belgium, Luxembourg
-    ("Utrecht", 52.1, 5.1, TEMPERATE), ("Groningen", 53.2, 6.6, TEMPERATE), ("Maastricht", 50.8, 5.7, TEMPERATE),
-    ("Vlissingen", 51.4, 3.6, TEMPERATE), ("Brussels", 50.8, 4.4, TEMPERATE), ("Arlon", 49.7, 5.8, TEMPERATE),
-    ("Luxembourg", 49.6, 6.1, TEMPERATE),
-    # United Kingdom, Ireland
-    ("London", 51.5, -0.1, TEMPERATE), ("Norwich", 52.6, 1.3, TEMPERATE), ("Southampton", 50.9, -1.4, TEMPERATE),
-    ("Plymouth", 50.4, -4.1, TEMPERATE), ("Bristol", 51.5, -2.6, TEMPERATE), ("Cardiff", 51.5, -3.2, TEMPERATE),
-    ("Aberystwyth", 52.4, -4.1, TEMPERATE), ("Bangor", 53.2, -4.1, TEMPERATE), ("Birmingham", 52.5, -1.9, TEMPERATE),
-    ("Lincoln", 53.2, -0.5, TEMPERATE), ("Manchester", 53.5, -2.2, TEMPERATE), ("Leeds", 53.8, -1.5, TEMPERATE),
-    ("York", 54.0, -1.1, TEMPERATE), ("Lancaster", 54.0, -2.8, TEMPERATE), ("Middlesbrough", 54.6, -1.2, COOL),
-    ("Newcastle", 55.0, -1.6, COOL), ("Carlisle", 54.9, -2.9, COOL), ("Edinburgh", 55.9, -3.2, COOL),
-    ("Glasgow", 55.9, -4.3, COOL), ("Dumfries", 55.1, -3.6, COOL), ("Aberdeen", 57.1, -2.1, COOL),
-    ("Inverness", 57.5, -4.2, COOL), ("Lerwick", 60.2, -1.1, COOL), ("Stornoway", 58.2, -6.4, COOL),
-    ("Belfast", 54.6, -5.9, COOL), ("Derry", 55.0, -7.3, COOL), ("Dublin", 53.3, -6.3, TEMPERATE),
-    ("Cork", 51.9, -8.5, TEMPERATE), ("Galway", 53.3, -9.1, TEMPERATE), ("Sligo", 54.3, -8.5, TEMPERATE),
-    # France
-    ("Lille", 50.6, 3.1, TEMPERATE), ("Paris", 48.9, 2.4, TEMPERATE), ("Caen", 49.2, -0.4, TEMPERATE),
-    ("Brest", 48.4, -4.5, TEMPERATE), ("Nantes", 47.2, -1.6, TEMPERATE), ("Tours", 47.4, 0.7, TEMPERATE),
-    ("Reims", 49.3, 4.0, TEMPERATE), ("Bordeaux", 44.8, -0.6, TEMPERATE), ("Biarritz", 43.5, -1.6, TEMPERATE),
-    ("Toulouse", 43.6, 1.4, TEMPERATE), ("Limoges", 45.8, 1.3, TEMPERATE), ("Lyon", 45.8, 4.8, TEMPERATE),
-    ("Dijon", 47.3, 5.0, TEMPERATE), ("Clermont-Ferrand", 45.8, 3.1, TEMPERATE), ("Valence", 44.9, 4.9, TEMPERATE),
-    ("Nancy", 48.7, 6.2, TEMPERATE), ("Strasbourg", 48.6, 7.8, TEMPERATE), ("Grenoble", 45.2, 5.7, TEMPERATE),
-    ("Avignon", 43.9, 4.8, MILD), ("Montpellier", 43.6, 3.9, MILD), ("Perpignan", 42.7, 2.9, MILD),
-    ("Marseille", 43.3, 5.4, MILD), ("Nice", 43.7, 7.3, MILD), ("Ajaccio", 41.9, 8.7, MILD),
-    # Germany
-    ("Cologne", 50.9, 7.0, TEMPERATE), ("Hamburg", 53.6, 10.0, TEMPERATE), ("Bremen", 53.1, 8.8, TEMPERATE),
-    ("Hannover", 52.4, 9.7, TEMPERATE), ("Kiel", 54.3, 10.1, TEMPERATE), ("Frankfurt", 50.1, 8.7, TEMPERATE),
-    ("Freiburg", 48.0, 7.8, TEMPERATE), ("Stuttgart", 48.8, 9.2, TEMPERATE), ("Kassel", 51.3, 9.5, TEMPERATE),
-    ("Rostock", 54.1, 12.1, CONTINENTAL), ("Berlin", 52.5, 13.4, CONTINENTAL), ("Magdeburg", 52.1, 11.6, CONTINENTAL),
-    ("Leipzig", 51.3, 12.4, CONTINENTAL), ("Dresden", 51.0, 13.7, CONTINENTAL), ("Erfurt", 51.0, 11.0, CONTINENTAL),
-    ("Nuremberg", 49.5, 11.1, CONTINENTAL), ("Munich", 48.1, 11.6, CONTINENTAL), ("Ulm", 48.4, 10.0, CONTINENTAL),
-    # Switzerland, Austria, Liechtenstein
-    ("Geneva", 46.2, 6.1, TEMPERATE), ("Basel", 47.6, 7.6, TEMPERATE), ("Bern", 46.9, 7.4, CONTINENTAL),
-    ("Zurich", 47.4, 8.5, CONTINENTAL), ("Lugano", 46.0, 9.0, TEMPERATE), ("Innsbruck", 47.3, 11.4, CONTINENTAL),
-    ("Salzburg", 47.8, 13.0, CONTINENTAL), ("Linz", 48.3, 14.3, CONTINENTAL), ("Vienna", 48.2, 16.4, CONTINENTAL),
-    ("Graz", 47.1, 15.4, CONTINENTAL), ("Klagenfurt", 46.6, 14.3, CONTINENTAL),
-    # Central Europe
-    ("Prague", 50.1, 14.4, CONTINENTAL), ("Brno", 49.2, 16.6, CONTINENTAL), ("Bratislava", 48.1, 17.1, CONTINENTAL),
-    ("Kosice", 48.7, 21.3, CONTINENTAL), ("Budapest", 47.5, 19.0, CONTINENTAL), ("Szeged", 46.3, 20.1, CONTINENTAL),
-    ("Ljubljana", 46.1, 14.5, CONTINENTAL), ("Zagreb", 45.8, 16.0, CONTINENTAL), ("Szczecin", 53.4, 14.6, CONTINENTAL),
-    ("Gdansk", 54.4, 18.6, CONTINENTAL), ("Poznan", 52.4, 16.9, CONTINENTAL), ("Warsaw", 52.2, 21.0, CONTINENTAL),
-    ("Krakow", 50.1, 19.9, CONTINENTAL), ("Wroclaw", 51.1, 17.0, CONTINENTAL), ("Bialystok", 53.1, 23.2, COOL),
-    # Neighbours, so gardens just across the border get a sensible zone too
-    ("Esbjerg", 55.5, 8.5, COOL), ("Copenhagen", 55.7, 12.6, COOL), ("Aalborg", 57.0, 9.9, COOL),
-    ("Oslo", 59.9, 10.8, COOL), ("Bergen", 60.4, 5.3, COOL), ("Gothenburg", 57.7, 12.0, COOL),
-    ("Stockholm", 59.3, 18.1, COOL), ("Helsinki", 60.2, 24.9, COOL), ("Tallinn", 59.4, 24.8, COOL),
-    ("Riga", 56.9, 24.1, COOL), ("Vilnius", 54.7, 25.3, COOL),
-    ("Milan", 45.5, 9.2, TEMPERATE), ("Turin", 45.1, 7.7, TEMPERATE), ("Venice", 45.4, 12.3, TEMPERATE),
-    ("Bologna", 44.5, 11.3, TEMPERATE), ("Bolzano", 46.5, 11.4, CONTINENTAL), ("Genoa", 44.4, 8.9, MILD),
-    ("Florence", 43.8, 11.3, MILD), ("Rome", 41.9, 12.5, MILD), ("Bari", 41.1, 16.9, MILD),
-    ("Palermo", 38.1, 13.4, WARM), ("Cagliari", 39.2, 9.1, MILD), ("Trieste", 45.6, 13.8, TEMPERATE),
-    ("Rijeka", 45.3, 14.4, TEMPERATE), ("Split", 43.5, 16.4, MILD), ("Barcelona", 41.4, 2.2, MILD),
-    ("Valencia", 39.5, -0.4, MILD), ("Seville", 37.4, -6.0, WARM), ("Madrid", 40.4, -3.7, TEMPERATE),
-    ("Zaragoza", 41.6, -0.9, TEMPERATE), ("Bilbao", 43.3, -2.9, TEMPERATE), ("A Coruna", 43.4, -8.4, TEMPERATE),
-    ("Porto", 41.1, -8.6, MILD), ("Lisbon", 38.7, -9.1, MILD), ("Belgrade", 44.8, 20.5, CONTINENTAL),
-    ("Sarajevo", 43.9, 18.4, CONTINENTAL), ("Bucharest", 44.4, 26.1, CONTINENTAL), ("Cluj", 46.8, 23.6, CONTINENTAL),
-    ("Sofia", 42.7, 23.3, CONTINENTAL), ("Lviv", 49.8, 24.0, CONTINENTAL), ("Athens", 38.0, 23.7, MILD),
-    ("Thessaloniki", 40.6, 22.9, MILD), ("Tirana", 41.3, 19.8, MILD), ("Istanbul", 41.0, 29.0, MILD),
-    ("Odesa", 46.5, 30.7, CONTINENTAL), ("Kyiv", 50.5, 30.5, CONTINENTAL),
-    # The far south
-    ("Malaga", 36.7, -4.4, WARM), ("Almeria", 36.8, -2.5, WARM), ("Cadiz", 36.5, -6.3, WARM),
-    ("Murcia", 38.0, -1.1, WARM), ("Faro", 37.0, -7.9, WARM), ("Catania", 37.5, 15.1, WARM),
-    ("Valletta", 35.9, 14.5, WARM), ("Heraklion", 35.3, 25.1, WARM), ("Rhodes", 36.4, 28.2, WARM),
-    ("Nicosia", 35.2, 33.4, WARM), ("Funchal", 32.6, -16.9, WARM), ("Las Palmas", 28.1, -15.4, WARM),
-    # The far north
-    ("Trondheim", 63.4, 10.4, NORDIC), ("Bodo", 67.3, 14.4, NORDIC), ("Tromso", 69.6, 19.0, NORDIC),
-    ("Lillehammer", 61.1, 10.5, NORDIC), ("Ostersund", 63.2, 14.6, NORDIC), ("Umea", 63.8, 20.3, NORDIC),
-    ("Kiruna", 67.9, 20.2, NORDIC), ("Tampere", 61.5, 23.8, NORDIC), ("Kuopio", 62.9, 27.7, NORDIC),
-    ("Oulu", 65.0, 25.5, NORDIC), ("Rovaniemi", 66.5, 25.7, NORDIC), ("Reykjavik", 64.1, -21.9, NORDIC),
-    ("Akureyri", 65.7, -18.1, NORDIC), ("Torshavn", 62.0, -6.8, NORDIC),
-)
-# In North America many people garden far above the sea, so a place has its own height (in metres):
-# only gardens much higher than the nearest place get a cooler zone.
+# Approximate growing-season profiles for representative U.S. cities and elevations.
 AMERICAN_PLACES: Final[tuple[tuple[str, float, float, str, int], ...]] = (
+    ("San Luis Obispo", 35.3, -120.7, PACIFIC_SOUTH, 70),
+    ("Imperial", 32.8, -115.6, DESERT, -20), ("Palm Springs", 33.8, -116.5, DESERT, 150),
     # Pacific coast
-    ("Vancouver", 49.2, -123.1, TEMPERATE, 10), ("Victoria", 48.4, -123.4, TEMPERATE, 20),
     ("Seattle", 47.6, -122.3, TEMPERATE, 50), ("Portland OR", 45.5, -122.7, TEMPERATE, 20),
     ("Eugene", 44.0, -123.1, TEMPERATE, 130), ("Medford", 42.3, -122.9, TEMPERATE, 420),
     ("Eureka", 40.8, -124.2, TEMPERATE, 10), ("Redding", 40.6, -122.4, MILD, 170),
     ("Sacramento", 38.6, -121.5, MILD, 10), ("San Francisco", 37.8, -122.4, MILD, 20),
     ("San Jose", 37.3, -121.9, MILD, 25), ("Fresno", 36.7, -119.8, MILD, 90),
-    ("Bakersfield", 35.4, -119.0, MILD, 120), ("Santa Barbara", 34.4, -119.7, WARM, 20),
-    ("Los Angeles", 34.1, -118.2, WARM, 90), ("Riverside", 34.0, -117.4, WARM, 250),
-    ("San Diego", 32.7, -117.2, WARM, 20),
+    ("Bakersfield", 35.4, -119.0, MILD, 120), ("Santa Barbara", 34.4, -119.7, PACIFIC_SOUTH, 20),
+    ("Los Angeles", 34.1, -118.2, PACIFIC_SOUTH, 90), ("Riverside", 34.0, -117.4, PACIFIC_SOUTH, 250),
+    ("San Diego", 32.7, -117.2, PACIFIC_SOUTH, 20),
     # Mountains and deserts
-    ("Kelowna", 49.9, -119.5, CONTINENTAL, 340), ("Spokane", 47.7, -117.4, CONTINENTAL, 570),
+    ("Spokane", 47.7, -117.4, CONTINENTAL, 570),
     ("Yakima", 46.6, -120.5, CONTINENTAL, 330), ("Bend", 44.1, -121.3, NORDIC, 1100),
     ("Boise", 43.6, -116.2, CONTINENTAL, 820), ("Missoula", 46.9, -114.0, COOL, 980),
     ("Bozeman", 45.7, -111.0, NORDIC, 1460), ("Billings", 45.8, -108.5, CONTINENTAL, 950),
     ("Reno", 39.5, -119.8, CONTINENTAL, 1370), ("Salt Lake City", 40.8, -111.9, CONTINENTAL, 1290),
     ("Idaho Falls", 43.5, -112.0, COOL, 1430), ("Casper", 42.8, -106.3, COOL, 1560),
-    ("Cheyenne", 41.1, -104.8, COOL, 1850), ("Denver", 39.7, -105.0, CONTINENTAL, 1610),
+    ("Cheyenne", 41.1, -104.8, COOL, 1850), ("Denver", 39.7, -105.0, COOL, 1610),
     ("Grand Junction", 39.1, -108.6, CONTINENTAL, 1400), ("Albuquerque", 35.1, -106.6, CONTINENTAL, 1620),
-    ("Flagstaff", 35.2, -111.7, NORDIC, 2110), ("Las Vegas", 36.2, -115.1, WARM, 610),
-    ("Phoenix", 33.4, -112.1, WARM, 330), ("Yuma", 32.7, -114.6, WARM, 40), ("Tucson", 32.2, -110.9, WARM, 730),
+    ("Flagstaff", 35.2, -111.7, NORDIC, 2110), ("Las Vegas", 36.2, -115.1, DESERT, 610),
+    ("Phoenix", 33.4, -112.1, DESERT, 330), ("Yuma", 32.7, -114.6, DESERT, 40), ("Tucson", 32.2, -110.9, DESERT, 730),
     ("El Paso", 31.8, -106.5, MILD, 1140),
     # Plains and Midwest
     ("Rapid City", 44.1, -103.2, CONTINENTAL, 980), ("Bismarck", 46.8, -100.8, NORDIC, 510),
@@ -204,100 +113,123 @@ AMERICAN_PLACES: Final[tuple[tuple[str, float, float, str, int], ...]] = (
     ("Boston", 42.4, -71.1, CONTINENTAL, 10), ("Burlington", 44.5, -73.2, CONTINENTAL, 60),
     ("Concord", 43.2, -71.5, COOL, 90), ("Portland ME", 43.7, -70.3, CONTINENTAL, 20),
     ("Bangor ME", 44.8, -68.8, COOL, 40), ("Caribou", 46.9, -68.0, NORDIC, 190),
-    # Canada, Alaska, Hawaii
-    ("Windsor", 42.3, -83.0, CONTINENTAL, 190), ("Toronto", 43.7, -79.4, CONTINENTAL, 80),
-    ("Ottawa", 45.4, -75.7, CONTINENTAL, 70), ("Montreal", 45.5, -73.6, CONTINENTAL, 40),
-    ("Quebec", 46.8, -71.2, COOL, 60), ("Saguenay", 48.4, -71.1, NORDIC, 100),
-    ("Sudbury", 46.5, -81.0, NORDIC, 350), ("Thunder Bay", 48.4, -89.2, NORDIC, 200),
-    ("Fredericton", 46.0, -66.6, COOL, 20), ("Halifax", 44.6, -63.6, COOL, 50),
-    ("Charlottetown", 46.2, -63.1, COOL, 20), ("St. John's", 47.6, -52.7, NORDIC, 50),
-    ("Winnipeg", 49.9, -97.1, NORDIC, 240), ("Regina", 50.4, -104.6, NORDIC, 580),
-    ("Saskatoon", 52.1, -106.7, NORDIC, 480), ("Calgary", 51.0, -114.1, NORDIC, 1050),
-    ("Edmonton", 53.5, -113.5, NORDIC, 670), ("Kamloops", 50.7, -120.3, CONTINENTAL, 350),
-    ("Prince George", 53.9, -122.7, NORDIC, 580), ("Whitehorse", 60.7, -135.1, NORDIC, 700),
-    ("Yellowknife", 62.5, -114.4, NORDIC, 200), ("Juneau", 58.3, -134.4, NORDIC, 10),
-    ("Anchorage", 61.2, -149.9, NORDIC, 30), ("Fairbanks", 64.8, -147.7, NORDIC, 135),
-    ("Honolulu", 21.3, -157.9, TROPICAL, 5), ("Hilo", 19.7, -155.1, TROPICAL, 10),
-    ("San Juan", 18.5, -66.1, TROPICAL, 5),
+    ("Nome", 64.5, -165.4, NORDIC, 10), ("Bethel", 60.8, -161.8, NORDIC, 35),
+    ("Utqiagvik", 71.3, -156.8, NORDIC, 5), ("Unalaska", 53.9, -166.5, NORDIC, 5),
+    ("Adak", 51.9, -176.6, NORDIC, 5), ("Bettles", 66.9, -151.5, NORDIC, 195),
+    # Alaska, Hawaii and Puerto Rico
+    ("Juneau", 58.3, -134.4, COOL, 10),
+    ("Anchorage", 61.2, -149.9, COOL, 30), ("Fairbanks", 64.8, -147.7, NORDIC, 135),
+    ("Honolulu", 21.3, -157.9, HAWAII, 5), ("Hilo", 19.7, -155.1, HAWAII, 10),
+    ("San Juan", 18.5, -66.1, TROPICAL, 5), ("Kahului", 20.9, -156.5, HAWAII, 15),
+    ("Lihue", 22.0, -159.3, HAWAII, 45),
 )
-# Farther than this from every place in the list, nothing is known: use the calendars as they are.
-MAX_DISTANCE_KM: Final = 500
-MAX_DISTANCE_AMERICA_KM: Final = 800
-# A garden this much higher than the nearest American place gets the zone after it.
+
+MAX_DISTANCE_AMERICA_KM: Final = 500
 CLIMB_M: Final = 600
-HIGHER: Final[dict[str, str]] = {
-    TROPICAL: WARM, WARM: MILD, MILD: CONTINENTAL, TEMPERATE: COOL, CONTINENTAL: COOL, COOL: NORDIC, NORDIC: NORDIC,
+HIGHER: Final = {
+    HAWAII: COOL, TROPICAL: MILD, DESERT: MILD, PACIFIC_SOUTH: MILD, WARM: MILD,
+    MILD: CONTINENTAL, TEMPERATE: COOL, CONTINENTAL: COOL, COOL: NORDIC, NORDIC: NORDIC,
 }
 NEAR_HOME_KM: Final = 10
 
 
 def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    """Return the distance between two points on earth."""
     half = sin(radians(lat2 - lat1) / 2) ** 2
     half += cos(radians(lat1)) * cos(radians(lat2)) * sin(radians(lon2 - lon1) / 2) ** 2
-    return 12742 * asin(sqrt(half))
+    return 12742 * asin(sqrt(min(1, half)))
 
 
-def zone_for(latitude: float | None, longitude: float | None, elevation: float | None = None) -> str:
-    """Return the climate zone of a place."""
-    if latitude is None or longitude is None:
-        return TEMPERATE
-    if longitude < -45:
-        return _american_zone(latitude, longitude, elevation)
-    distance, zone = min(
-        (_distance_km(latitude, longitude, lat, lon), zone) for _name, lat, lon, zone in PLACES
-    )
-    if distance > MAX_DISTANCE_KM:
-        return TEMPERATE
-    height = elevation or 0
-    if zone in (MILD, WARM):
-        return COOL if height >= MOUNTAIN_M else TEMPERATE if height >= HIGH_GROUND_M else zone
-    if longitude < 2 and 49.8 < latitude < 61:  # the British Isles
-        return COOL if height >= HIGH_GROUND_ISLES_M else zone
-    if height < HIGH_GROUND_M:
-        return zone
-    return NORDIC if zone in (COOL, NORDIC) else COOL
+@cache
+def _us_boundary() -> tuple:
+    """Load Census polygons and precompute ring bounds; blocking on first call."""
+    with gzip.open(Path(__file__).parent / "data" / "us_boundary.json.gz", "rt", encoding="utf-8") as file:
+        return tuple(
+            tuple((min(xs), max(xs), min(ys), max(ys), ring) for ring in rings for xs, ys in [list(zip(*ring))])
+            for rings in json.load(file)
+        )
 
 
-def _american_zone(latitude: float, longitude: float, elevation: float | None) -> str:
-    """Return the climate zone of a place in North America."""
+def _within_us(latitude: float, longitude: float) -> bool:
+    x, y = longitude * 1000, latitude * 1000
+    for rings in _us_boundary():
+        inside = False
+        for left, right, bottom, top, points in rings:
+            if not (left <= x <= right and bottom <= y <= top):
+                continue
+            for (x1, y1), (x2, y2) in zip(points, points[1:]):
+                if (y1 > y) != (y2 > y) and x < x1 + (x2 - x1) * (y - y1) / (y2 - y1):
+                    inside = not inside
+        if inside:
+            return True
+    return False
+
+
+def zone_for(latitude: float | None, longitude: float | None, elevation: float | None = None) -> str | None:
+    """Estimate a U.S. growing region, or return None without suitable coverage."""
+    if (
+        latitude is None or longitude is None
+        or not isfinite(latitude) or not isfinite(longitude)
+        or not (17 < latitude < 73 and (-180 <= longitude < -64 or 170 < longitude <= 180))
+        or not _within_us(latitude, longitude)
+    ):
+        return None
     distance, zone, height = min(
         (_distance_km(latitude, longitude, lat, lon), zone, height)
         for _name, lat, lon, zone, height in AMERICAN_PLACES
     )
     if distance > MAX_DISTANCE_AMERICA_KM:
-        return TEMPERATE
+        return None
     return HIGHER[zone] if elevation is not None and elevation >= height + CLIMB_M else zone
 
 
-def garden_zone(hass: HomeAssistant, entry: ConfigEntry) -> str:
-    """Return the climate zone of the garden: the user's choice, or else from its location."""
-    chosen = entry.options.get(CONF_CLIMATE, entry.data.get(CONF_CLIMATE, AUTO))
-    return chosen if chosen in ZONES else detect_zone(hass, entry.data.get(CONF_LATITUDE), entry.data.get(CONF_LONGITUDE))
-
-
-def detect_zone(hass: HomeAssistant, latitude: float | None, longitude: float | None) -> str:
-    """Return the climate zone of a location."""
+def detect_zone(hass: HomeAssistant, latitude: float | None, longitude: float | None) -> str | None:
+    """Use the garden location; use home elevation only near home."""
     home = hass.config
     if latitude is None or longitude is None:
         latitude, longitude = home.latitude, home.longitude
-    # Home Assistant only knows the height of the house.
     near = _distance_km(latitude, longitude, home.latitude, home.longitude) <= NEAR_HOME_KM
     return zone_for(latitude, longitude, home.elevation if near else None)
 
 
-# How the AI is told where the garden is.
-DESCRIPTIONS: Final[dict[str, str]] = {
-    TEMPERATE: "the maritime lowlands of north-west Europe, with the last frost around mid-May",
-    CONTINENTAL: "Central Europe or the north-east and Midwest of North America, with cold winters, warm summers and the last frost around mid-May",
-    COOL: "a cool part of Europe (the north or high ground), with the last frost around early June and a short season",
-    NORDIC: "the far north (northern Scandinavia, the Canadian prairies, Alaska), with frozen ground in winter,"
-    " the last frost around early June, the first frost in September and a very short season",
-    MILD: "a mild climate (the Mediterranean or the inland south-east of the USA), with hot summers"
-    " and the last frost before mid-April",
-    WARM: "a warm climate with hardly any frost and very hot summers (the far south of Europe, the Gulf coast,"
-    " Florida, southern California), where cool-season vegetables are grown in winter",
-    TROPICAL: "a frost-free tropical climate (south Florida, Hawaii), where vegetables are grown from September to April",
+def garden_climate(hass: HomeAssistant, entry: ConfigEntry) -> PlantingClimate:
+    """Resolve the garden's saved U.S. planting region and optional local inputs."""
+    def option(key: str) -> object:
+        return entry.options.get(key, entry.data.get(key))
+
+    chosen = option(CONF_CLIMATE)
+    if isinstance(chosen, str) and chosen in ZONES:
+        region, source = chosen, "manual"
+    else:
+        latitude = entry.options.get(CONF_LATITUDE, entry.data.get(CONF_LATITUDE))
+        longitude = entry.options.get(CONF_LONGITUDE, entry.data.get(CONF_LONGITUDE))
+        auto = detect_zone(hass, latitude, longitude)
+        region, source = (auto, "location") if auto else (DEFAULT_REGION, "default")
+    usda = option(CONF_USDA_ZONE)
+    spring, fall = option(CONF_LAST_SPRING_FROST), option(CONF_FIRST_FALL_FROST)
+    if not valid_frost_dates(spring, fall, region):
+        spring = fall = None  # stale/invalid values should not make HA fail to start
+    return PlantingClimate(
+        region, source, usda if isinstance(usda, str) and usda in USDA_ZONES else None,
+        parse_frost_date(spring), parse_frost_date(fall),
+    )
+
+
+def garden_zone(hass: HomeAssistant, entry: ConfigEntry) -> str:
+    """Return the region ID for callers that do not require the full climate."""
+    return garden_climate(hass, entry).region
+
+
+DESCRIPTIONS: Final = {
+    TEMPERATE: "the U.S. Pacific Northwest lowlands",
+    CONTINENTAL: "the U.S. Midwest or interior Northeast",
+    COOL: "a short-season, high-elevation or intermountain U.S. region",
+    NORDIC: "an unusually short-season U.S. region such as interior Alaska",
+    MILD: "the inland Southeastern United States",
+    WARM: "a mild-winter U.S. Gulf Coast region such as Central Florida",
+    TROPICAL: "the South Florida lowlands",
+    DESERT: "the hot low deserts of the Southwestern United States",
+    PACIFIC_SOUTH: "coastal Southern California",
+    HAWAII: "the low elevations of Hawaii",
 }
 
 
@@ -333,28 +265,28 @@ FEED_SEASON: Final[dict[str, tuple[int, ...]]] = {
 
 def sow_season(zone: str) -> tuple[int, ...]:
     """Return the months in which advice on sowing outside makes sense."""
-    return SOW_SEASON.get(zone, SOW_SEASON_MONTHS)
+    return SOW_SEASON.get(zone, ALL_YEAR if zone in TURNED_AROUND else SOW_SEASON_MONTHS)
 
 
 def frost_season(zone: str) -> tuple[int, ...]:
     """Return the months in which a general frost warning is useful."""
-    return FROST_SEASON.get(zone, FROST_SEASON_MONTHS)
+    return FROST_SEASON.get(zone, ALL_YEAR if zone in TURNED_AROUND else FROST_SEASON_MONTHS)
 
 
 def water_season(zone: str) -> tuple[int, ...]:
     """Return the months in which open ground may need water."""
-    return WATER_SEASON.get(zone, WATER_SEASON_MONTHS)
+    return WATER_SEASON.get(zone, ALL_YEAR if zone in TURNED_AROUND else WATER_SEASON_MONTHS)
 
 
 def feed_season(zone: str) -> tuple[int, ...]:
     """Return the months in which plants are fed."""
-    return FEED_SEASON.get(zone, FERTILIZE_MONTHS)
+    return FEED_SEASON.get(zone, ALL_YEAR if zone in TURNED_AROUND else FERTILIZE_MONTHS)
 
 
 def pest_months(months: Iterable[int], zone: str) -> list[int]:
     """Return the months in which a pest or disease is about."""
     own = set(months)
-    if zone == TROPICAL:
+    if zone in (TROPICAL, HAWAII):
         return list(ALL_YEAR)
     if zone == WARM:  # spring starts two months earlier and autumn lasts two months longer
         return sorted({(m + shift - 1) % 12 + 1 for m in own for shift in (-2, 0, 2)} | own)
@@ -363,292 +295,46 @@ def pest_months(months: Iterable[int], zone: str) -> list[int]:
     return sorted(own)
 
 
-# ---------- the calendar of a crop ----------
+# Replace fixed lowland frost advice in crop text with local guidance.
+_FROST_TEXT: Final = {
+    "nl": (r"\b(?:pas )?na half mei\b", "na de laatste plaatselijke voorjaarsvorst", "in de plaatselijke plantmaanden"),
+    "en": (r"\b(?:only )?after mid-May\b", "after your local last spring frost", "during your local planting months"),
+    "fr": (r"\baprès la mi-mai\b", "après les dernières gelées printanières locales", "pendant les mois de plantation locaux"),
+    "de": (r"\b(?:erst )?nach Mitte Mai\b", "nach dem örtlichen letzten Frühlingsfrost", "während der örtlichen Pflanzmonate"),
+}
 
 
-def _cool(action: str, months: set[int], tender: bool) -> set[int]:
-    """A later spring and an earlier autumn."""
-    result = set(months)
-    for start, end in month_runs(months):
-        run = [m for m in sorted(months) if start <= m <= end]  # empty when it runs across the new year
-        if len(run) == 0:
-            continue
-        if action == ACTION_HARVEST:
-            if tender and end >= 10 and len(run) > 1:
-                result.discard(end)
-                run.remove(end)
-            if start <= 8:
-                # Long harvests start later; short ones (onions) move as a whole.
-                if len(run) > 1:
-                    result.discard(start)
-                if len(run) <= 2:
-                    result.add(max(run) + 1)
-        elif action == ACTION_SOW_INDOORS:
-            # Crops that grow fast indoors would be too big before they can go outside.
-            if tender and start >= 4:
-                result -= set(run)
-                result |= {m + 1 for m in run} - {6, 7} or {5}
-        elif start <= 6:
-            first = 6 if tender and start == 5 else 4
-            late = [m for m in run if m >= first]
-            if tender and start == 5:
-                late = late[:1]  # sown in July it would not ripen
-            if end == 9 and len(late) > 1:
-                late.remove(end)
-            result -= set(run)
-            result |= set(late) or {first}
-            if not tender and len(run) > 1 and len(late) <= 1:
-                result.add(first + 1)
-        elif end >= 9 and len(run) > 1:
-            result.discard(end)
-    return result
-
-
-def _mild(action: str, months: set[int], tender: bool) -> set[int]:
-    """An earlier spring and a longer autumn."""
-    result = set(months)
-    for start, end in month_runs(months):
-        if start > end:
-            continue
-        if action == ACTION_HARVEST:
-            if 5 <= start <= (8 if tender else 7):
-                result.add(start - 1)
-            if 9 <= end <= (9 if tender else 10):
-                result.add(end + 1)
-        else:
-            # Endive and chicory are sown in early summer on purpose: earlier they bolt.
-            latest = 6 if tender else 5 if action == ACTION_PLANT_OUT else 4
-            if 3 <= start <= latest:
-                result.add(start - 1)
-            if action == ACTION_SOW_OUTDOORS and not tender and 8 <= end <= 9:
-                result.add(end + 1)
-    return result
-
-
-def _continental(action: str, months: set[int], min_temp_c: float) -> set[int]:
-    """The soil is frozen in winter: no early sowing, and harvest before it freezes."""
-    if action in (ACTION_SOW_OUTDOORS, ACTION_PLANT_OUT):
-        late = months - {1, 2}
-        return late or ({3} if months else set())
-    if action == ACTION_HARVEST and min_temp_c > -15 and (late := months - {1, 2}):
-        return late
-    return set(months)
-
-
-def _nordic(action: str, months: set[int], tender: bool) -> set[int]:
-    """A short summer: nothing goes outside before May, and the ground is frozen from November."""
-    result = _cool(action, months, tender)
-    if action == ACTION_SOW_INDOORS:
-        return result
-    if action == ACTION_HARVEST:
-        # Harvests around the new year are of trees that stand inside then.
-        if tender and max(months) - min(months) > 9:
-            return set(months)
-        last = 9 if tender else 10
-        return {m for m in result if 5 <= m <= last} or {last if max(result) >= 9 else 5}
-    spring = {m for m in result if m <= 6}
-    kept = {m for m in result if (5 <= m <= 8 if action == ACTION_SOW_OUTDOORS else 5 <= m <= 10)}
-    if spring and not tender and 4 in months | result:
-        kept.add(5)
-    return kept or {5 if spring else 9 if action == ACTION_PLANT_OUT else 8}
-
-
-@cache
-def load_calendars() -> dict[str, Any]:
-    """Return the calendars for zones where rules are not enough. Read once: blocking the first time."""
-    with CALENDARS_FILE.open(encoding="utf-8") as file:
-        data: dict[str, Any] = json.load(file)
-    return data
-
-
-def _warm(action: str, months: set[int], tender: bool) -> set[int]:
-    """Plants without a calendar of their own: heat lovers start two months earlier, the rest as around the Mediterranean."""
-    if not tender:
-        return _mild(action, months, tender)
-    result = set(months)
-    for start, end in month_runs(months):
-        run = {m for m in months if start <= m <= end}
-        if action == ACTION_HARVEST:
-            if 6 <= start <= 9:
-                result.add(start - 1)
-            if 9 <= end <= 10:
-                result.add(end + 1)
-        elif 1 <= start <= 6:
-            earliest = 1 if action == ACTION_SOW_INDOORS else 3
-            result = (result - run) | {max(earliest, m - 2) for m in run}
-    return result
+def adapt_tips(tips: dict[str, dict[str, str]], zone: str, crop_id: str | None = None) -> dict[str, dict[str, str]]:
+    """Remove the source garden's fixed mid-May frost assumption."""
+    return {
+        key: {
+            language: re.sub(_FROST_TEXT[language][0], _FROST_TEXT[language][2 if zone in TURNED_AROUND else 1], value)
+            if language in _FROST_TEXT else value
+            for language, value in texts.items()
+        }
+        for key, texts in tips.items()
+    }
 
 
 def zone_months(
     months: Mapping[str, Iterable[int]], min_temp_c: float | None, zone: str, crop_id: str | None = None
 ) -> dict[str, tuple[int, ...]]:
-    """Return the calendar of a crop in a climate zone. Actions that are not given stay out."""
-    given = {action: {int(m) for m in months[action] or ()} for action in ACTIONS if action in months}
-    if zone not in ZONES or zone == TEMPERATE:
-        return {action: tuple(months[action] or ()) for action in given}
-    lowest = 5.0 if min_temp_c is None else float(min_temp_c)
-    tender = lowest >= 0
-    calendars = load_calendars() if zone in (NORDIC, MILD, *TURNED_AROUND) else {}
-    group = calendars.get("zones", {}).get(zone, {}).get(calendars.get("groups", {}).get(crop_id), {})
-    extra = calendars.get("extra", {}).get(zone, {}).get(crop_id, {})
-    result = {}
-    for action, own in given.items():
-        if len(own) in (0, 12):
-            changed = own
-        elif action in group:
-            changed = set(group[action])
-        elif zone == COOL:
-            changed = _cool(action, own, tender)
-        elif zone == MILD:
-            changed = _mild(action, own, tender) | set(extra.get(action, ()))
-        elif zone == NORDIC:
-            changed = _nordic(action, own, tender)
-        elif zone in TURNED_AROUND:
-            changed = _warm(action, own, tender)
-        else:
-            changed = _continental(action, own, lowest)
-        result[action] = tuple(sorted(changed))
-    return result
+    """Return U.S. reference months, independently of the crop's damage temperature."""
+    return planting_months(months, crop_id, PlantingClimate(zone))
 
 
-# Harvested in winter from roots that stand inside.
-FORCED_INDOORS: Final = frozenset({"chicory"})
-
-# Dates in the growing tips that depend on the last frost, per language.
-FROST_DATES: Final[dict[str, dict[str, tuple[str, str]]]] = {
-    COOL: {
-        "nl": (r"\b(?:pas )?na half mei\b", "vanaf begin juni"),
-        "en": (r"\b(?:only )?after mid-May\b", "from early June"),
-        "fr": (r"\baprès la mi-mai\b", "à partir du début juin"),
-        "de": (r"\b(?:erst )?nach Mitte Mai\b", "ab Anfang Juni"),
-    },
-    WARM: {
-        "nl": (r"\b(?:pas )?na half mei\b", "vanaf half maart"),
-        "en": (r"\b(?:only )?after mid-May\b", "from mid-March"),
-        "fr": (r"\baprès la mi-mai\b", "à partir de la mi-mars"),
-        "de": (r"\b(?:erst )?nach Mitte Mai\b", "ab Mitte März"),
-    },
-    TROPICAL: {
-        "nl": (r"\b(?:pas )?na half mei\b", "in de plantmaanden"),
-        "en": (r"\b(?:only )?after mid-May\b", "in the planting months"),
-        "fr": (r"\baprès la mi-mai\b", "pendant les mois de plantation"),
-        "de": (r"\b(?:erst )?nach Mitte Mai\b", "in den Pflanzmonaten"),
-    },
-    MILD: {
-        "nl": (r"\b(?:pas )?na half mei\b", "vanaf half april"),
-        "en": (r"\b(?:only )?after mid-May\b", "from mid-April"),
-        "fr": (r"\baprès la mi-mai\b", "à partir de la mi-avril"),
-        "de": (r"\b(?:erst )?nach Mitte Mai\b", "ab Mitte April"),
-    },
-}
+def adapt_crop(crop: Crop, climate: PlantingClimate) -> Crop:
+    """Return a crop with the supported regional calendar."""
+    return replace(crop, **planting_months({a: crop.months(a) for a in ACTIONS}, crop.id, climate))
 
 
-FROST_DATES[NORDIC] = FROST_DATES[COOL]
-
-# Months and seasons in the growing tips. Where the seasons are turned around, such a sentence is wrong.
-SEASON_WORDS: Final[dict[str, str]] = {
-    "nl": r"januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december"
-    r"|\w*winter\w*|voorjaar|lente|\w*zomer\w*|najaar|herfst|langste dag",
-    "en": r"January|February|March|April|May|June|July|August|September|October|November|December"
-    r"|winters?|overwinters?|spring|summers?|autumn|fall|longest day",
-    "fr": r"janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre"
-    r"|hivers?|hivernal\w*|hiverne\w*|printemps|étés?|automne|jour le plus long|solstice",
-    "de": r"Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember"
-    r"|\w*[Ww]inter\w*|Frühjahr|Frühling|\w*[Ss]ommer\w*|Herbst|längsten Tag",
-}
-
-# Plants that need real cold in winter, and plants for which the summer in the far north is short.
-SEASONAL_TIPS: Final = ("thinning", "water", "fertilizer", "care")
-NEEDS_COLD: Final = frozenset(
-    "rhubarb wild_garlic redcurrant blackcurrant jostaberry gooseberry cloudberry arctic_bramble lingonberry "
-    "bilberry cranberry honeyberry saskatoon aronia apple pear plum sweet_cherry sour_cherry nanking_cherry "
-    "apricot hazelnut raspberry black_raspberry lilac grape_hyacinth cherry_blossom apple_blossom".split()
-)
-NEEDS_SOME_COLD: Final = NEEDS_COLD | frozenset(
-    "garlic elephant_garlic asparagus peach almond walnut sweet_chestnut quince lavender strawberry_tree".split()
-)
-NEEDS_LONG_SUMMER: Final = frozenset(
-    "tomato cucumber gherkin bell_pepper chili_pepper eggplant melon watermelon sweet_corn popcorn sweet_potato "
-    "okra ground_cherry tomatillo habanero aji tabasco_pepper rocoto lemongrass butternut".split()
-)
-NOTES: Final[dict[str, dict[str, str]]] = {
-    "cold": {
-        "nl": "Deze plant heeft een koude winter nodig en doet het in dit warme klimaat meestal slecht.",
-        "en": "This plant needs a cold winter and usually does poorly in this warm climate.",
-        "fr": "Cette plante a besoin d'un hiver froid et réussit rarement sous ce climat chaud.",
-        "de": "Diese Pflanze braucht einen kalten Winter und gedeiht in diesem warmen Klima meist schlecht.",
-    },
-    "short": {
-        "nl": "De zomer is hier kort: kies een vroeg ras en gebruik een kas of de warmste plek van de tuin.",
-        "en": "Summer is short here: choose an early variety and use a greenhouse or the warmest spot in the garden.",
-        "fr": "L'été est court ici : choisissez une variété précoce et utilisez une serre ou l'endroit le plus chaud du jardin.",
-        "de": "Der Sommer ist hier kurz: Wähle eine frühe Sorte und nutze ein Gewächshaus oder den wärmsten Platz im Garten.",
-    },
-}
-
-
-def _note(crop_id: str | None, zone: str) -> dict[str, str]:
-    """Return a warning for a plant that is hard to grow in a climate zone."""
-    if zone == NORDIC and crop_id in NEEDS_LONG_SUMMER:
-        return NOTES["short"]
-    if crop_id in {WARM: NEEDS_COLD, TROPICAL: NEEDS_SOME_COLD}.get(zone, ()):
-        return NOTES["cold"]
-    return {}
-
-
-def _without_seasons(value: str, language: str) -> str:
-    """Leave out sentences about a month or season, unless nothing would be left."""
-    if not (words := SEASON_WORDS.get(language)):
-        return value
-    frost = FROST_DATES[COOL][language][0]
-    kept = [
-        sentence
-        for sentence in re.split(r"(?<=[.!?])\s+", value)
-        if not re.search(rf"\b(?:{words})\b", re.sub(frost, "", sentence))
-    ]
-    return " ".join(kept) or value
-
-
-def adapt_tips(tips: dict[str, dict[str, str]], zone: str, crop_id: str | None = None) -> dict[str, dict[str, str]]:
-    """Return growing tips with the frost dates of a climate zone."""
-    if not (dates := FROST_DATES.get(zone)):
-        return tips
-    result = {}
-    for key, texts in tips.items():
-        result[key] = own = dict(texts)
-        for language, value in texts.items():
-            # Dishes and flavour stay the same: "raw in winter salads".
-            if zone in TURNED_AROUND and key in SEASONAL_TIPS:
-                value = _without_seasons(value, language)
-            own[language] = re.sub(*dates[language], value) if language in dates else value
-    if "care" in result and (note := _note(crop_id, zone)):
-        care = result["care"]
-        result["care"] = {language: f"{note.get(language, note['en'])} {value}" for language, value in care.items()}
-    return result
-
-
-def _outdoors(crop: Crop) -> bool:
-    return bool(crop.sow_outdoors or crop.plant_out)
-
-
-def _fixed(crop: Crop, zone: str) -> bool:
-    """Return whether the calendar of a crop is the same as in the lowlands."""
-    if zone == TEMPERATE or not _outdoors(crop):  # sprouts grow indoors
-        return True
-    return zone in (CONTINENTAL, NORDIC) and crop.id in FORCED_INDOORS
-
-
-def adapt_crop(crop: Crop, zone: str) -> Crop:
-    """Return a crop with the calendar for a climate zone."""
-    if _fixed(crop, zone):
-        return crop
-    return replace(crop, **zone_months({a: crop.months(a) for a in ACTIONS}, crop.min_temp_c, zone, crop.id))
-
-
-def adapt_variety(variety: Variety, crop: Crop, zone: str) -> Variety:
-    """Return a variety with its own months, if any, for a climate zone."""
-    if _fixed(crop, zone):
+def adapt_variety(variety: Variety, crop: Crop, climate: PlantingClimate) -> Variety:
+    """Keep variety-specific action availability without inheriting old dates."""
+    # If the variety supplies only some actions, inherit the crop's other actions
+    # while calculating linked indoor/harvest windows; don't synthesize overrides.
+    own = {action: variety.details[action] for action in ACTIONS if action in variety.details}
+    if not own:
         return variety
-    lowest: Any = variety.details.get("min_temp_c", crop.min_temp_c)
-    own = {action: list(m) for action, m in zone_months(variety.details, lowest, zone, crop.id).items()}
-    return replace(variety, details={**variety.details, **own}) if own else variety
+    methods = {action: own.get(action, crop.months(action)) for action in ACTIONS}
+    moved = planting_months(methods, crop.id, climate)
+    return replace(variety, details={**variety.details, **{action: list(moved[action]) for action in own}})

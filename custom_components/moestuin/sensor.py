@@ -19,7 +19,7 @@ from .entity import MoestuinEntity
 from .locations import COVERED, early_crops, own_early_plants, place_months
 from .microgreens_sensor import MicrogreensSensor
 from .planning import bed_suggestions
-from .climate import AUTO, CONF_CLIMATE, sow_season
+from .climate import sow_season
 from .task_weather import best_days
 from .water import bed_water_status
 from .texts import MONTHS
@@ -67,9 +67,17 @@ class CropDatabaseSensor(MoestuinEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """List the crops, for pickers in the dashboard."""
         language = self.data.language
+        climate = self.data.crops.climate
+        frost = climate.frost_window
         return {
-            "climate": self.data.crops.zone,
-            "climate_auto": self.data.option(CONF_CLIMATE, AUTO) == AUTO,
+            "climate": climate.region,
+            "climate_auto": climate.region_source != "manual",
+            "climate_source": climate.region_source,
+            "usda_zone": climate.usda_zone,
+            "last_spring_frost": frost[0].strftime("%m-%d") if frost else None,
+            "first_fall_frost": frost[1].strftime("%m-%d") if frost else None,
+            "last_spring_frost_source": ("local" if climate.last_spring_frost else "regional_reference") if frost else None,
+            "first_fall_frost_source": ("local" if climate.first_fall_frost else "regional_reference") if frost else None,
             "crops": sorted(
                 (
                     {
